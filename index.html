@@ -7,229 +7,540 @@
 <meta name="theme-color" content="#04060e">
 <title>星海突袭 · 跑酷弹幕射击</title>
 <style>
-/* 星海突袭 · 样式（外部 CSS，避免内联样式受 CSP 限制） */
-html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #04060e; }
+/* 星海突袭 · 样式 v2（深空玻璃拟态 + 微动效） */
+html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #03050c; }
 body { position: relative; }
 
-.sr-wrap{position:relative;width:100%;height:100%;overflow:hidden;background:#04060e;
+.sr-wrap{
+  --cy:#5fe3ff; --cy2:#2b8fd6; --gold:#ffd24a; --rose:#ff5f7e;
+  --glass1:rgba(20,38,64,.88); --glass2:rgba(8,15,28,.94);
+  --line:rgba(120,220,255,.24); --line2:rgba(150,235,255,.55);
+  position:fixed; inset:0; width:100vw; height:100vh; overflow:hidden; background:#03050c;
   font-family:"PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
-  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none}
-.sr-wrap canvas{display:block;position:absolute;inset:0}
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none;
+  font-variant-numeric:tabular-nums; -webkit-font-smoothing:antialiased;
+}
+.sr-wrap canvas{display:block;position:absolute;inset:0;width:100%;height:100%}
 .sr-ui{position:absolute;inset:0;pointer-events:none;display:flex;align-items:center;justify-content:center}
-.sr-screen{position:absolute;inset:0;padding:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  background:radial-gradient(circle at 50% 40%,rgba(10,20,40,0.55),rgba(2,4,10,0.9));
-  backdrop-filter:blur(3px);pointer-events:auto;overflow-y:auto;box-sizing:border-box}
-.sr-card{width:min(440px,100%);border-radius:20px;padding:22px;box-sizing:border-box;
-  background:linear-gradient(160deg,rgba(18,34,58,0.92),rgba(8,14,28,0.95));
-  border:1px solid rgba(120,220,255,0.28);
-  box-shadow:0 0 40px rgba(60,180,255,0.18),inset 0 0 60px rgba(40,120,200,0.08)}
-.sr-title{font-size:34px;font-weight:800;letter-spacing:4px;text-align:center;color:#eaf9ff;
-  text-shadow:0 0 18px rgba(90,220,255,0.8),0 0 40px rgba(60,150,255,0.5);margin:4px 0 2px}
-.sr-sub{text-align:center;font-size:12px;letter-spacing:3px;color:#6fc9e8;margin-bottom:18px}
-.sr-row{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:#a9c8d8;padding:6px 0}
-.sr-row b{color:#ffd94a;font-size:16px}
-.sr-btn{display:block;width:100%;margin-top:10px;padding:13px;border-radius:12px;border:1px solid rgba(120,220,255,0.4);
-  background:linear-gradient(180deg,rgba(40,110,160,0.55),rgba(20,50,80,0.7));color:#e9fbff;font-size:16px;font-weight:600;
-  letter-spacing:2px;cursor:pointer;transition:transform .12s,box-shadow .12s;font-family:inherit}
-.sr-btn:hover{box-shadow:0 0 18px rgba(90,220,255,0.45)}
-.sr-btn:active{transform:scale(0.98)}
-.sr-btn.ghost{background:rgba(255,255,255,0.04);border-color:rgba(255,255,255,0.16);color:#9fc0d0}
-.sr-btn.gold{background:linear-gradient(180deg,rgba(190,140,40,0.6),rgba(90,60,20,0.75));border-color:rgba(255,210,110,0.5);color:#ffeec2}
-.sr-lv{display:flex;gap:10px;align-items:center;margin-top:8px;padding:11px 14px;border-radius:12px;
-  background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);cursor:pointer}
-.sr-lv.on{border-color:rgba(120,220,255,0.6);background:rgba(60,160,220,0.18)}
-.sr-lv.lock{opacity:0.42;cursor:not-allowed}
-.sr-lv .n{font-size:17px;font-weight:700;color:#eaf9ff}
-.sr-lv .c{font-size:11px;letter-spacing:2px;color:#6fc9e8}
-.sr-lv .b{margin-left:auto;font-size:12px;color:#ffd94a;text-align:right}
-.sr-up{margin-top:10px;padding:12px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08)}
-.sr-up .h{display:flex;justify-content:space-between;align-items:center}
-.sr-up .nm{font-size:15px;font-weight:700;color:#eaf9ff}
-.sr-up .lv{font-size:12px;color:#6fc9e8}
-.sr-up .ds{font-size:12px;color:#8fa9b8;margin:4px 0 8px}
-.sr-up button{width:100%;padding:9px;border-radius:9px;border:1px solid rgba(255,210,110,0.45);
-  background:rgba(120,85,20,0.35);color:#ffeec2;font-size:13px;font-family:inherit;cursor:pointer}
-.sr-up button:disabled{opacity:0.4;cursor:not-allowed}
-.sr-pips{display:flex;gap:4px;margin:6px 0}
-.sr-pips i{width:18px;height:6px;border-radius:3px;background:rgba(255,255,255,0.15)}
-.sr-pips i.f{background:linear-gradient(90deg,#5ce0ff,#2b8fd6)}
-.sr-big{font-size:44px;font-weight:800;color:#ffd94a;text-align:center;text-shadow:0 0 24px rgba(255,200,80,0.6);margin:6px 0}
-.sr-note{font-size:12px;color:#7f9dab;text-align:center;line-height:1.6;margin-top:10px}
-.sr-stat{display:flex;justify-content:space-around;margin:14px 0;text-align:center}
-.sr-stat div span{display:block;font-size:11px;color:#7f9dab;letter-spacing:1px}
-.sr-stat div b{font-size:22px;color:#eaf9ff}
 
-.sr-wrap{position:fixed;inset:0;width:100vw;height:100vh}
-.sr-wrap canvas{width:100%;height:100%;display:block}
+/* ---------- 覆盖层与卡片 ---------- */
+.sr-screen{
+  position:absolute; inset:0; padding:24px; box-sizing:border-box;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  background:
+    radial-gradient(120% 80% at 50% 0%, rgba(40,90,150,.20), transparent 60%),
+    radial-gradient(circle at 50% 45%, rgba(10,22,44,.55), rgba(2,4,10,.92));
+  pointer-events:auto; overflow-y:auto; overscroll-behavior:contain;
+  animation:srFadeIn .3s ease both;
+}
+.sr-screen::-webkit-scrollbar{width:6px}
+.sr-screen::-webkit-scrollbar-thumb{background:rgba(120,200,255,.28);border-radius:3px}
+.sr-screen::-webkit-scrollbar-track{background:transparent}
 
-.sr-ach{display:flex;gap:10px;align-items:center;padding:10px 12px;margin-top:8px;border-radius:12px;
-  background:rgba(255,255,255,0.035);border:1px solid rgba(255,255,255,0.08)}
-.sr-ach.on{background:linear-gradient(90deg,rgba(90,200,255,0.18),rgba(90,200,255,0.03));border-color:rgba(120,220,255,0.48)}
-.sr-ach .ic{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;
-  font-size:15px;background:rgba(255,255,255,0.06);color:#5f7f90;flex:none}
-.sr-ach.on .ic{background:rgba(90,200,255,0.22);color:#eaf9ff;box-shadow:0 0 14px rgba(90,200,255,0.45)}
-.sr-ach .tt{flex:1;min-width:0}
-.sr-ach .nm{font-size:14px;font-weight:700;color:#b9d3e0}
-.sr-ach.on .nm{color:#eaf9ff}
-.sr-ach .ds{font-size:11px;color:#7f9dab;margin-top:2px;line-height:1.4}
-.sr-ach .st{font-size:11px;color:#55707d;flex:none}
+.sr-card{
+  position:relative; width:min(440px,100%); box-sizing:border-box; padding:22px;
+  border-radius:22px;
+  background:
+    radial-gradient(120% 70% at 20% -10%, rgba(90,180,255,.14), transparent 60%),
+    linear-gradient(165deg,var(--glass1),var(--glass2));
+  border:1px solid var(--line);
+  box-shadow:
+    0 26px 70px rgba(0,0,0,.62),
+    0 0 46px rgba(50,150,255,.10),
+    inset 0 1px 0 rgba(255,255,255,.12),
+    inset 0 -30px 60px rgba(4,10,22,.4);
+  animation:srCardIn .55s cubic-bezier(.22,1,.36,1) both;
+  backdrop-filter:blur(9px) saturate(125%);
+}
+.sr-card::before{
+  content:""; position:absolute; inset:0; border-radius:inherit; padding:1px; pointer-events:none;
+  background:linear-gradient(150deg, rgba(160,240,255,.55), rgba(90,170,255,.06) 38%, rgba(255,255,255,0) 62%, rgba(120,210,255,.32));
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor; mask-composite:exclude;
+}
+.sr-card::after{
+  content:""; position:absolute; left:-10%; top:-46%; width:120%; height:58%; pointer-events:none;
+  background:radial-gradient(closest-side, rgba(130,225,255,.16), transparent 72%);
+  filter:blur(2px);
+}
+.sr-card > *{animation:srRise .5s cubic-bezier(.22,1,.36,1) both}
+.sr-card > *:nth-child(1){animation-delay:.03s}
+.sr-card > *:nth-child(2){animation-delay:.06s}
+.sr-card > *:nth-child(3){animation-delay:.09s}
+.sr-card > *:nth-child(4){animation-delay:.12s}
+.sr-card > *:nth-child(5){animation-delay:.15s}
+.sr-card > *:nth-child(6){animation-delay:.18s}
+.sr-card > *:nth-child(7){animation-delay:.21s}
+.sr-card > *:nth-child(8){animation-delay:.24s}
+.sr-card > *:nth-child(9){animation-delay:.27s}
+.sr-card > *:nth-child(10){animation-delay:.30s}
+.sr-card > *:nth-child(11){animation-delay:.33s}
+.sr-card > *:nth-child(12){animation-delay:.36s}
+.sr-card > *:nth-child(n+13){animation-delay:.38s}
+
+/* ---------- 标题 ---------- */
+.sr-title{
+  margin:2px 0 4px; text-align:center; font-size:34px; font-weight:800; letter-spacing:.14em;
+  background:linear-gradient(180deg,#ffffff,#c9ecff 55%,#6cc8ff);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+  filter:drop-shadow(0 0 16px rgba(110,215,255,.55)) drop-shadow(0 0 40px rgba(60,150,255,.35));
+}
+.sr-sub{
+  position:relative; text-align:center; font-size:11px; letter-spacing:.34em;
+  color:#6fc9e8; margin:0 0 18px; opacity:.9;
+}
+.sr-sub::after{
+  content:""; position:absolute; left:50%; transform:translateX(-50%); bottom:-8px;
+  width:64px; height:1px; background:linear-gradient(90deg,transparent,rgba(120,220,255,.65),transparent);
+}
+
+/* ---------- 行与数据 ---------- */
+.sr-row{
+  display:flex; justify-content:space-between; align-items:center; gap:10px;
+  font-size:13.5px; color:#a9c8d8; padding:7px 2px; border-bottom:1px solid rgba(255,255,255,.045);
+}
+.sr-row:last-of-type{border-bottom:0}
+.sr-row span{letter-spacing:.04em;color:#93b4c6}
+.sr-row b{color:var(--gold); font-size:15px; letter-spacing:.02em}
+.sr-note{font-size:11px; color:#7f9dab; text-align:center; line-height:1.7; margin-top:12px}
+.sr-big{
+  font-size:44px; font-weight:800; text-align:center; margin:6px 0; letter-spacing:.03em;
+  background:linear-gradient(180deg,#fff6d0,#ffd24a 60%,#ff9f3a);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+  filter:drop-shadow(0 0 18px rgba(255,200,80,.55));
+}
+.sr-stat{display:flex; justify-content:space-around; margin:16px 0; text-align:center; gap:8px}
+.sr-stat div{flex:1; padding:10px 4px; border-radius:14px;
+  background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.015));
+  border:1px solid rgba(255,255,255,.08)}
+.sr-stat div span{display:block; font-size:10px; color:#7f9dab; letter-spacing:.14em; margin-bottom:4px}
+.sr-stat div b{font-size:20px; color:#eaf9ff}
+
+/* ---------- 按钮 ---------- */
+.sr-btn{
+  position:relative; display:block; width:100%; margin-top:10px; padding:14px 16px;
+  box-sizing:border-box; border-radius:14px; overflow:hidden; cursor:pointer;
+  border:1px solid rgba(120,220,255,.30);
+  background:linear-gradient(180deg,rgba(56,132,196,.34),rgba(14,38,66,.62));
+  color:#eafaff; font-family:inherit; font-size:15px; font-weight:600; letter-spacing:.10em;
+  box-shadow:0 8px 20px rgba(0,0,0,.34), inset 0 1px 0 rgba(255,255,255,.11);
+  transition:transform .22s cubic-bezier(.34,1.4,.64,1), box-shadow .24s ease,
+             border-color .24s ease, background .24s ease, color .2s ease;
+}
+.sr-btn::before{
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(125deg, rgba(255,255,255,.16), rgba(255,255,255,0) 34%);
+  opacity:.75;
+}
+.sr-btn::after{
+  content:""; position:absolute; top:-70%; left:-50%; width:34%; height:240%; pointer-events:none;
+  transform:rotate(16deg); opacity:0;
+  background:linear-gradient(90deg, transparent, rgba(225,250,255,.42), transparent);
+}
+.sr-btn:hover{transform:translateY(-2px); border-color:var(--line2);
+  box-shadow:0 12px 28px rgba(6,40,80,.5), 0 0 24px rgba(90,210,255,.32), inset 0 1px 0 rgba(255,255,255,.16)}
+.sr-btn:hover::after{opacity:1; animation:srSheen .85s ease-out}
+.sr-btn:active{transform:translateY(0) scale(.978); box-shadow:0 4px 12px rgba(0,0,0,.4), inset 0 2px 8px rgba(0,0,0,.28)}
+.sr-btn:focus-visible{outline:2px solid rgba(150,235,255,.7); outline-offset:2px}
+.sr-btn.ghost{
+  background:linear-gradient(180deg,rgba(255,255,255,.065),rgba(255,255,255,.02));
+  border-color:rgba(255,255,255,.16); color:#a9c6d6;
+}
+.sr-btn.ghost:hover{color:#d6f2ff; border-color:rgba(160,225,255,.42)}
+.sr-btn.gold{
+  border-color:rgba(255,214,120,.5); color:#ffefc8;
+  background:linear-gradient(180deg,rgba(190,142,48,.52),rgba(74,48,12,.72));
+}
+.sr-btn.gold:hover{box-shadow:0 12px 28px rgba(60,32,0,.5), 0 0 24px rgba(255,190,80,.38)}
+.sr-btn.board{
+  border-color:rgba(120,200,255,.5); color:#d8efff;
+  background:linear-gradient(180deg,rgba(110,190,255,.26),rgba(30,80,150,.34));
+}
+.sr-btn.primary{
+  border-color:rgba(150,240,255,.62); color:#ffffff; font-size:16px; letter-spacing:.16em;
+  background:linear-gradient(180deg,rgba(56,150,224,.62),rgba(10,50,98,.88));
+  animation:srGlowPulse 3.4s ease-in-out infinite;
+}
+.sr-btn.locked{opacity:.5; filter:grayscale(.35)}
+
+/* ---------- 列表项 ---------- */
+.sr-lv{
+  display:flex; gap:10px; align-items:center; margin-top:9px; padding:12px 14px; border-radius:14px;
+  background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.015));
+  border:1px solid rgba(255,255,255,.10); cursor:pointer;
+  transition:transform .2s cubic-bezier(.34,1.3,.64,1), border-color .2s, box-shadow .2s, background .2s;
+}
+.sr-lv:hover{transform:translateY(-1px); border-color:rgba(150,230,255,.42); box-shadow:0 8px 20px rgba(0,20,50,.4)}
+.sr-lv.on{
+  border-color:rgba(150,235,255,.6);
+  background:linear-gradient(180deg,rgba(70,170,240,.24),rgba(24,70,120,.28));
+  box-shadow:0 0 22px rgba(90,200,255,.25), inset 0 1px 0 rgba(255,255,255,.12);
+}
+.sr-lv.lock{opacity:.42; cursor:not-allowed}
+.sr-lv.lock:hover{transform:none; box-shadow:none; border-color:rgba(255,255,255,.10)}
+.sr-lv .n{font-size:16px; font-weight:700; color:#eefaff; letter-spacing:.02em}
+.sr-lv .c{font-size:10.5px; letter-spacing:.16em; color:#6fc9e8; margin-top:3px}
+.sr-lv .b{margin-left:auto; flex:none; font-size:11.5px; color:var(--gold); text-align:right; letter-spacing:.06em}
+.sr-lv .ds2{font-size:11.5px; color:#89a6b6; margin-top:5px; line-height:1.55; text-align:left}
+
+/* ---------- 升级 / 构筑 ---------- */
+.sr-up{
+  margin-top:10px; padding:13px; border-radius:14px;
+  background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.015));
+  border:1px solid rgba(255,255,255,.085);
+}
+.sr-up .h{display:flex; justify-content:space-between; align-items:center; gap:8px}
+.sr-up .nm{font-size:15px; font-weight:700; color:#eaf9ff}
+.sr-up .lv{font-size:11.5px; color:#6fc9e8}
+.sr-up .ds{font-size:11.5px; color:#8fa9b8; margin:4px 0 9px; line-height:1.5}
+.sr-up button{
+  width:100%; padding:10px; border-radius:10px; cursor:pointer; font-family:inherit;
+  border:1px solid rgba(255,210,110,.45); color:#ffeec2; font-size:13px; letter-spacing:.06em;
+  background:linear-gradient(180deg,rgba(150,105,28,.42),rgba(80,54,12,.5));
+  transition:transform .18s cubic-bezier(.34,1.4,.64,1), box-shadow .2s, border-color .2s;
+}
+.sr-up button:hover:not(:disabled){transform:translateY(-1px); border-color:rgba(255,225,150,.8); box-shadow:0 0 16px rgba(255,190,80,.28)}
+.sr-up button:disabled{opacity:.38; cursor:not-allowed}
+
+.sr-pips{display:flex; gap:4px; margin:7px 0}
+.sr-pips i{width:19px; height:6px; border-radius:3px; background:rgba(255,255,255,.13);
+  transition:background .3s, box-shadow .3s}
+.sr-pips i.f{background:linear-gradient(90deg,#5ce0ff,#2b8fd6); box-shadow:0 0 10px rgba(90,210,255,.55)}
+
+/* ---------- 成就 ---------- */
+.sr-ach{
+  display:flex; gap:11px; align-items:center; padding:11px 13px; margin-top:8px; border-radius:14px;
+  background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.014));
+  border:1px solid rgba(255,255,255,.075);
+  transition:transform .2s, border-color .2s, background .2s;
+}
+.sr-ach:hover{transform:translateX(2px)}
+.sr-ach.on{
+  background:linear-gradient(100deg,rgba(90,200,255,.17),rgba(90,200,255,.02));
+  border-color:rgba(120,220,255,.42);
+}
+.sr-ach .ic{
+  width:36px; height:36px; border-radius:11px; flex:none;
+  display:flex; align-items:center; justify-content:center; font-size:15px;
+  background:rgba(255,255,255,.055); color:#55707d;
+  transition:color .25s, background .25s, box-shadow .25s;
+}
+.sr-ach.on .ic{background:rgba(90,200,255,.22); color:#eaf9ff; box-shadow:0 0 16px rgba(90,200,255,.45)}
+.sr-ach .tt{flex:1; min-width:0}
+.sr-ach .nm{font-size:14px; font-weight:700; color:#b9d3e0}
+.sr-ach.on .nm{color:#f0fbff}
+.sr-ach .ds{font-size:11px; color:#7f9dab; margin-top:3px; line-height:1.45}
+.sr-ach .st{font-size:10.5px; color:#4f6874; flex:none; letter-spacing:.08em}
 .sr-ach.on .st{color:#7ee0ff}
-.sr-achbar{display:flex;align-items:center;gap:8px;margin:10px 0 2px}
-.sr-achbar i{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,0.12);overflow:hidden}
-.sr-achbar i b{display:block;height:100%;background:linear-gradient(90deg,#5ce0ff,#2b8fd6)}
-.sr-achbar span{font-size:12px;color:#6fc9e8}
-.sr-screen.tall{justify-content:flex-start;padding-top:26px;padding-bottom:26px}
+.sr-achbar{display:flex; align-items:center; gap:9px; margin:12px 0 2px}
+.sr-achbar i{flex:1; height:7px; border-radius:4px; background:rgba(255,255,255,.10); overflow:hidden}
+.sr-achbar i b{display:block; height:100%; border-radius:4px;
+  background:linear-gradient(90deg,#5ce0ff,#2b8fd6); box-shadow:0 0 12px rgba(90,210,255,.5);
+  transition:width .6s cubic-bezier(.22,1,.36,1)}
+.sr-achbar span{font-size:11px; color:#6fc9e8}
+.sr-screen.tall{justify-content:flex-start; padding-top:26px; padding-bottom:26px}
 
-.sr-ch{display:flex;align-items:baseline;gap:8px;margin:6px 0 12px;padding:8px 12px;border-radius:10px;
-  background:linear-gradient(90deg,rgba(90,200,255,0.16),rgba(90,200,255,0.02));border:1px solid rgba(120,220,255,0.22);
-  font-size:13px;font-weight:700;color:#9fe4ff;letter-spacing:.04em}
-.sr-ch span{font-size:10px;font-weight:600;color:#5c8ba0;letter-spacing:.16em}
-.sr-chh{margin:16px 0 6px;font-size:12px;font-weight:800;color:#7fd0ea;letter-spacing:.12em;
-  border-left:3px solid rgba(120,220,255,0.55);padding-left:8px;display:flex;justify-content:space-between;align-items:baseline}
-.sr-chh span{font-size:9px;color:#4f798c;letter-spacing:.18em;font-weight:600}
-.sr-btn.locked{opacity:.5;filter:grayscale(.3)}
+/* ---------- 章节标题 ---------- */
+.sr-ch{
+  display:flex; align-items:baseline; gap:8px; margin:10px 0 12px; padding:10px 13px;
+  border-radius:12px; font-size:12.5px; font-weight:700; color:#a8e8ff; letter-spacing:.06em;
+  background:linear-gradient(90deg,rgba(90,200,255,.16),rgba(90,200,255,.015));
+  border:1px solid rgba(120,220,255,.20);
+  border-left:2px solid rgba(140,235,255,.75);
+}
+.sr-ch span{font-size:9.5px; font-weight:600; color:#5c8ba0; letter-spacing:.20em; margin-left:auto}
+.sr-chh{
+  margin:18px 0 6px; padding-left:9px; font-size:11.5px; font-weight:800; color:#7fd0ea;
+  letter-spacing:.14em; border-left:2px solid rgba(120,220,255,.55);
+  display:flex; justify-content:space-between; align-items:baseline;
+}
+.sr-chh span{font-size:9px; color:#4f798c; letter-spacing:.20em; font-weight:600}
 
-.sr-perks{display:flex;flex-direction:column;gap:10px;margin:10px 0 6px}
-.sr-perk{display:block;width:100%;text-align:left;padding:12px 14px;border-radius:14px;cursor:pointer;
-  background:linear-gradient(135deg,rgba(60,140,200,0.18),rgba(20,40,70,0.55));
-  border:1px solid rgba(120,220,255,0.35);color:#eaf9ff;font-family:inherit;
-  transition:transform .12s ease,border-color .12s ease,box-shadow .12s ease}
-.sr-perk:active{transform:scale(.985)}
-.sr-perk:hover{border-color:rgba(160,240,255,0.75);box-shadow:0 0 18px rgba(90,200,255,0.28)}
-.sr-perk .tg{font-size:10px;letter-spacing:.14em;color:#7ec8e0;margin-bottom:3px}
-.sr-perk .nm{font-size:16px;font-weight:800;color:#f2fbff;letter-spacing:.02em}
-.sr-perk .ds{font-size:12px;color:#9fc4d4;margin-top:3px;line-height:1.45}
-.sr-perk.dust{background:linear-gradient(135deg,rgba(200,170,60,0.16),rgba(50,40,10,0.5));border-color:rgba(255,214,90,0.35)}
+/* ---------- 三选一构筑 ---------- */
+.sr-perks{display:flex; flex-direction:column; gap:10px; margin:12px 0 6px}
+.sr-perk{
+  position:relative; display:block; width:100%; text-align:left; padding:14px 16px;
+  border-radius:16px; cursor:pointer; overflow:hidden;
+  background:linear-gradient(135deg,rgba(60,140,200,.20),rgba(18,38,68,.62));
+  border:1px solid rgba(120,220,255,.30); color:#eaf9ff; font-family:inherit;
+  transition:transform .2s cubic-bezier(.34,1.3,.64,1), border-color .2s, box-shadow .2s;
+}
+.sr-perk::before{content:""; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(125deg,rgba(255,255,255,.10),transparent 40%)}
+.sr-perk:hover{transform:translateY(-2px); border-color:rgba(160,240,255,.72); box-shadow:0 10px 26px rgba(0,30,70,.45), 0 0 22px rgba(90,200,255,.28)}
+.sr-perk:active{transform:translateY(0) scale(.987)}
+.sr-perk .tg{font-size:9.5px; letter-spacing:.18em; color:#7ec8e0; margin-bottom:4px}
+.sr-perk .nm{font-size:16px; font-weight:800; color:#f4fcff; letter-spacing:.02em}
+.sr-perk .ds{font-size:11.5px; color:#9fc4d4; margin-top:4px; line-height:1.5}
+.sr-perk.dust{background:linear-gradient(135deg,rgba(200,170,60,.18),rgba(44,34,8,.6)); border-color:rgba(255,214,90,.34)}
 .sr-perk.dust .tg{color:#d8b95a}
 .sr-perk.dust .nm{color:#ffe9a8}
-.sr-lv .ds2{font-size:11px;color:#7f9dab;margin-top:4px;line-height:1.45;text-align:left}
-.sr-lv .b{flex:none;font-size:12px}
-/* 标题页 */
-.sr-cover{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden;
-  background:radial-gradient(120% 90% at 50% 20%,#0b1830 0%,#050a14 55%,#02040a 100%)}
-.sr-cover-bg{position:absolute;inset:-20%;background:
-  radial-gradient(closest-side,rgba(90,190,255,0.14),transparent 70%) 20% 30%/60% 60% no-repeat,
-  radial-gradient(closest-side,rgba(255,90,120,0.10),transparent 70%) 80% 70%/55% 55% no-repeat;
-  filter:blur(6px);animation:srDrift 26s linear infinite alternate}
-.sr-cover-scan{position:absolute;inset:0;pointer-events:none;
-  background:repeating-linear-gradient(180deg,rgba(0,0,0,0.20) 0 2px,rgba(0,0,0,0) 2px 4px);opacity:.55}
-.sr-cover-inner{position:relative;text-align:center;padding:0 24px}
-.sr-kicker{font-size:11px;letter-spacing:.36em;color:#6fa9c9;margin-bottom:14px}
-.sr-logo{font-size:52px;font-weight:800;letter-spacing:.12em;color:#eaf6ff;
-  text-shadow:0 0 22px rgba(120,210,255,.72),0 0 60px rgba(70,150,255,.42);animation:srGlow 3.6s ease-in-out infinite}
-.sr-logo-sub{margin-top:6px;font-size:12px;letter-spacing:.5em;color:#8fd0ff;opacity:.85}
-.sr-cover-meta{margin-top:22px;font-size:12px;color:rgba(210,235,255,.6);letter-spacing:.08em}
-.sr-cover-go{margin-top:30px;min-width:210px;font-size:15px;letter-spacing:.24em;
-  animation:srPulse 2.4s ease-in-out infinite}
-.sr-cover-foot{position:absolute;left:0;right:0;bottom:-104px;font-size:11px;color:rgba(190,220,240,.42);letter-spacing:.05em}
-@keyframes srGlow{0%,100%{text-shadow:0 0 20px rgba(120,210,255,.62),0 0 52px rgba(70,150,255,.34)}
-  50%{text-shadow:0 0 30px rgba(150,225,255,.9),0 0 84px rgba(80,170,255,.55)}}
-@keyframes srPulse{0%,100%{box-shadow:0 0 0 rgba(120,200,255,0);filter:brightness(1)}
-  50%{box-shadow:0 0 26px rgba(120,200,255,.42);filter:brightness(1.12)}}
-@keyframes srDrift{0%{transform:translate3d(-3%,0,0)}100%{transform:translate3d(3%,-2%,0)}}
-.sr-scan{position:absolute;inset:0;pointer-events:none;z-index:4;
-  background:repeating-linear-gradient(180deg,rgba(0,0,0,0.18) 0 1px,rgba(0,0,0,0) 1px 3px);
-  opacity:.75}
-.sr-cover-stars{position:absolute;inset:-30%;pointer-events:none;opacity:.75;
+.sr-perk.dust:hover{box-shadow:0 10px 26px rgba(50,34,0,.45), 0 0 22px rgba(255,200,80,.28)}
+
+/* ---------- 标题页 ---------- */
+.sr-cover{
+  position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+  overflow:hidden; background:radial-gradient(120% 90% at 50% 18%,#0b1a34 0%,#050b16 55%,#02040a 100%);
+}
+.sr-cover::before{
+  content:""; position:absolute; width:150vmax; height:150vmax; pointer-events:none;
+  background:conic-gradient(from 0deg, transparent 0deg, rgba(90,200,255,.22) 26deg, transparent 62deg,
+    transparent 176deg, rgba(255,120,160,.14) 208deg, transparent 252deg,
+    transparent 300deg, rgba(120,255,220,.10) 330deg, transparent 352deg);
+  animation:srSpin 52s linear infinite; opacity:1;
+}
+.sr-cover::after{
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background:radial-gradient(closest-side at 50% 44%, transparent 38%, rgba(2,4,10,.72) 100%);
+}
+.sr-cover-bg{
+  position:absolute; inset:-20%;
+  background:
+    radial-gradient(closest-side,rgba(90,190,255,.16),transparent 70%) 20% 30%/60% 60% no-repeat,
+    radial-gradient(closest-side,rgba(255,90,120,.10),transparent 70%) 80% 70%/55% 55% no-repeat,
+    radial-gradient(closest-side,rgba(120,255,220,.07),transparent 70%) 62% 26%/45% 45% no-repeat;
+  filter:blur(8px); animation:srDrift 26s ease-in-out infinite alternate;
+}
+.sr-cover-stars{
+  position:absolute; inset:-30%; pointer-events:none; opacity:.7;
   background-image:
     radial-gradient(1px 1px at 18% 26%,#cfeeff 50%,transparent 51%),
     radial-gradient(1px 1px at 62% 71%,#9fd4ff 50%,transparent 51%),
     radial-gradient(1.4px 1.4px at 82% 34%,#ffffff 50%,transparent 51%),
-    radial-gradient(1px 1px at 38% 88%,#a8dcff 50%,transparent 51%);
-  background-size:260px 260px,190px 190px,340px 340px,220px 220px;
-  animation:srStar 46s linear infinite}
-@keyframes srStar{0%{transform:translate3d(0,0,0)}100%{transform:translate3d(-140px,70px,0)}}
-.sr-cover-foot{line-height:1.9}
-.sr-cover-foot span{font-size:10px;opacity:.6;letter-spacing:.2em}
-/* 军衔 */
-.sr-rankbox{margin:10px 0 4px;padding:10px 12px;border-radius:12px;
-  background:linear-gradient(180deg,rgba(255,214,120,0.10),rgba(255,214,120,0.03));
-  border:1px solid rgba(255,214,120,0.28)}
-.sr-rankline{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#e8d5a8}
-.sr-rankline b{color:#ffd94a;font-size:15px;letter-spacing:.06em}
-.sr-rankbar{height:5px;border-radius:3px;background:rgba(255,255,255,0.12);margin:7px 0 5px;overflow:hidden}
-.sr-rankbar i{display:block;height:100%;background:linear-gradient(90deg,#ffb347,#ffe27a);border-radius:3px}
-.sr-ranknote{font-size:10px;color:rgba(235,220,190,0.6);letter-spacing:.03em}
-.sr-rkhero{margin:12px 0 8px;text-align:center}
-.sr-rkbig{font-size:30px;font-weight:800;color:#ffe27a;text-shadow:0 0 18px rgba(255,190,80,.55)}
-.sr-rkbar{height:6px;border-radius:3px;background:rgba(255,255,255,.12);margin:10px 0 6px;overflow:hidden}
-.sr-rkbar i{display:block;height:100%;background:linear-gradient(90deg,#ff9f3a,#ffe27a)}
-.sr-rkmeta{font-size:11px;color:rgba(255,240,210,.62)}
-.sr-rk{display:flex;align-items:center;gap:10px;padding:8px 12px;margin:5px 0;border-radius:9px;
-  background:rgba(255,255,255,.035);font-size:13px;color:#b9d2e0}
-.sr-rk-i{font-size:10px;color:rgba(255,255,255,.35);width:18px}
-.sr-rk-n{flex:1}
-.sr-rk-v{font-size:11px;color:rgba(255,255,255,.4)}
-.sr-rk.done{opacity:.55}
-.sr-rk.on{background:linear-gradient(90deg,rgba(255,200,90,.22),rgba(255,200,90,.06));
-  border:1px solid rgba(255,214,120,.6);color:#ffe27a}
-.sr-rk.on .sr-rk-v{color:#ffd94a;font-weight:700}
-/* 通关结局 */
-.sr-vcard{border-color:rgba(255,214,120,.4)!important;
-  box-shadow:0 0 60px rgba(255,170,60,.22),inset 0 0 80px rgba(255,150,40,.06)}
-.sr-vk{text-align:center;font-size:10px;letter-spacing:.42em;color:#ffc46b}
-.sr-vtitle{text-align:center;font-size:38px;font-weight:800;letter-spacing:.1em;color:#fff6e0;
-  text-shadow:0 0 26px rgba(255,190,80,.85),0 0 64px rgba(255,140,40,.45);margin:8px 0 4px}
-.sr-vsub{text-align:center;font-size:12px;letter-spacing:.3em;color:#ffb96a}
-.sr-vline{height:1px;margin:16px 10px;background:linear-gradient(90deg,transparent,rgba(255,200,120,.7),transparent)}
-.sr-vtext{text-align:center;font-size:12.5px;line-height:2;color:rgba(255,240,220,.78);margin-bottom:12px}
-/* 菜单压缩 */
-.sr-menu{padding:16px 14px 12px}
-.sr-menu .sr-title{font-size:32px}
-.sr-menu .sr-sub{margin-bottom:12px}
-.sr-menu .sr-ch{margin-bottom:10px}
-.sr-menu .sr-row{font-size:13px;padding:4px 0}
-.sr-menu .sr-btn{height:48px;font-size:14.5px;margin-top:8px}
-.sr-menu .sr-rankbox{margin:8px 0 4px;padding:8px 11px}
-.sr-menu .sr-note{margin-top:8px;font-size:10px;line-height:1.6}
+    radial-gradient(1px 1px at 38% 88%,#a8dcff 50%,transparent 51%),
+    radial-gradient(1px 1px at 8% 62%,#bfe6ff 50%,transparent 51%);
+  background-size:260px 260px,190px 190px,340px 340px,220px 220px,150px 150px;
+  animation:srStar 46s linear infinite;
+}
+.sr-cover-sweep{
+  position:absolute; left:-10%; right:-10%; top:0; height:26%; pointer-events:none;
+  background:linear-gradient(180deg, rgba(120,220,255,0) 0%, rgba(120,220,255,.055) 45%,
+    rgba(190,245,255,.11) 50%, rgba(120,220,255,.055) 55%, rgba(120,220,255,0) 100%);
+  animation:srSweep 9s cubic-bezier(.45,0,.55,1) infinite;
+}
+@keyframes srSweep{
+  0%{transform:translateY(-30%); opacity:0}
+  12%{opacity:1}
+  70%{opacity:.95}
+  100%{transform:translateY(430%); opacity:0}
+}
+.sr-cover-scan{
+  position:absolute; inset:0; pointer-events:none;
+  background:repeating-linear-gradient(180deg,rgba(0,0,0,.20) 0 2px,rgba(0,0,0,0) 2px 4px); opacity:.5;
+}
+.sr-cover-inner{position:relative; z-index:2; text-align:center; padding:0 24px; animation:srCoverIn .8s cubic-bezier(.22,1,.36,1) both}
+.sr-kicker{
+  display:inline-flex; align-items:center; gap:12px; font-size:10.5px; letter-spacing:.38em;
+  color:#6fa9c9; margin-bottom:16px; text-transform:uppercase;
+}
+.sr-kicker::before,.sr-kicker::after{content:""; width:34px; height:1px;
+  background:linear-gradient(90deg,transparent,rgba(120,220,255,.65));}
+.sr-kicker::after{background:linear-gradient(270deg,transparent,rgba(120,220,255,.65))}
+.sr-logo{
+  font-size:52px; font-weight:800; letter-spacing:.14em; line-height:1.15;
+  background:linear-gradient(180deg,#ffffff,#d6f2ff 46%,#7ad3ff 78%,#4aa8ff);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+  filter:drop-shadow(0 0 18px rgba(120,215,255,.62)) drop-shadow(0 0 54px rgba(60,150,255,.4));
+  animation:srLogoBreath 4.2s ease-in-out infinite;
+}
+.sr-logo-sub{margin-top:8px; font-size:11px; letter-spacing:.52em; color:#8fd0ff; opacity:.85}
+.sr-cover-meta{
+  margin-top:22px; font-size:11.5px; color:rgba(210,235,255,.62); letter-spacing:.12em;
+}
+.sr-cover-go{
+  margin-top:30px; min-width:224px; width:auto; display:inline-block;
+  font-size:15px; letter-spacing:.26em; animation:srBreath 3s ease-in-out infinite;
+}
+.sr-cover-go::after{animation:srSheen 3.6s ease-in-out infinite; opacity:.9}
+.sr-cover-foot{
+  position:absolute; left:0; right:0; bottom:-112px; line-height:1.95;
+  font-size:11px; color:rgba(190,220,240,.45); letter-spacing:.06em;
+}
+.sr-cover-foot span{font-size:10px; opacity:.62; letter-spacing:.22em}
+
+/* 游戏内扫描线（DOM 层） */
+.sr-scan{
+  position:absolute; inset:0; pointer-events:none; z-index:4;
+  background:repeating-linear-gradient(180deg,rgba(0,0,0,.16) 0 1px,rgba(0,0,0,0) 1px 3px);
+  opacity:.7;
+}
+
+/* ---------- 军衔 ---------- */
+.sr-rankbox{
+  margin:10px 0 4px; padding:11px 13px; border-radius:14px;
+  background:linear-gradient(180deg,rgba(255,214,120,.10),rgba(255,214,120,.025));
+  border:1px solid rgba(255,214,120,.26);
+  box-shadow:inset 0 1px 0 rgba(255,240,200,.10);
+}
+.sr-rankline{display:flex; justify-content:space-between; align-items:center; font-size:12.5px; color:#e8d5a8}
+.sr-rankline b{color:var(--gold); font-size:15px; letter-spacing:.08em}
+.sr-rankbar{height:6px; border-radius:4px; background:rgba(255,255,255,.11); margin:8px 0 6px; overflow:hidden}
+.sr-rankbar i{display:block; height:100%; border-radius:4px;
+  background:linear-gradient(90deg,#ffb347,#ffe27a); box-shadow:0 0 10px rgba(255,190,80,.6);
+  transition:width .7s cubic-bezier(.22,1,.36,1)}
+.sr-ranknote{font-size:9.5px; color:rgba(235,220,190,.62); letter-spacing:.04em}
+.sr-rkhero{margin:14px 0 10px; text-align:center}
+.sr-rkbig{
+  font-size:30px; font-weight:800;
+  background:linear-gradient(180deg,#fff8e0,#ffe27a 60%,#ffb347);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+  filter:drop-shadow(0 0 16px rgba(255,190,80,.5));
+}
+.sr-rkbar{height:7px; border-radius:4px; background:rgba(255,255,255,.11); margin:12px 0 6px; overflow:hidden}
+.sr-rkbar i{display:block; height:100%; border-radius:4px;
+  background:linear-gradient(90deg,#ff9f3a,#ffe27a); box-shadow:0 0 12px rgba(255,180,70,.55)}
+.sr-rkmeta{font-size:10.5px; color:rgba(255,240,210,.65)}
+
+/* 军衔阶梯 */
+.sr-rk{
+  display:flex; align-items:center; gap:10px; padding:9px 12px; margin:5px 0; border-radius:11px;
+  background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.012));
+  font-size:12.5px; color:#b9d2e0; transition:transform .2s, background .2s;
+}
+.sr-rk-i{font-size:10px; color:rgba(255,255,255,.32); width:18px; flex:none}
+.sr-rk-n{flex:1; letter-spacing:.02em}
+.sr-rk-v{font-size:10.5px; color:rgba(255,255,255,.4)}
+.sr-rk.done{opacity:.5}
+.sr-rk.on{
+  background:linear-gradient(90deg,rgba(255,200,90,.22),rgba(255,200,90,.05));
+  border:1px solid rgba(255,214,120,.55); color:#ffe27a;
+  box-shadow:0 0 18px rgba(255,190,80,.22);
+}
+.sr-rk.on .sr-rk-v{color:var(--gold); font-weight:700}
+
+/* ---------- 结局 ---------- */
+.sr-vcard{
+  border-color:rgba(255,214,120,.38)!important;
+  box-shadow:0 26px 70px rgba(0,0,0,.6), 0 0 70px rgba(255,170,60,.20), inset 0 0 90px rgba(255,150,40,.06);
+}
+.sr-vk{text-align:center; font-size:9.5px; letter-spacing:.44em; color:#ffc46b}
+.sr-vtitle{
+  text-align:center; font-size:36px; font-weight:800; letter-spacing:.12em; margin:8px 0 4px;
+  background:linear-gradient(180deg,#fffaf0,#ffe2a8 55%,#ffb14a);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+  filter:drop-shadow(0 0 22px rgba(255,190,80,.7));
+}
+.sr-vsub{text-align:center; font-size:11px; letter-spacing:.32em; color:#ffb96a}
+.sr-vline{height:1px; margin:18px 10px; background:linear-gradient(90deg,transparent,rgba(255,200,120,.7),transparent)}
+.sr-vtext{text-align:center; font-size:12px; line-height:2.05; color:rgba(255,240,220,.80); margin-bottom:12px}
+
+/* ---------- 菜单压缩 ---------- */
+.sr-menu{padding:18px 16px 14px}
+.sr-menu .sr-title{font-size:31px; letter-spacing:.12em}
+.sr-menu .sr-sub{margin-bottom:12px; font-size:10px}
+.sr-menu .sr-ch{margin:8px 0 10px; padding:8px 11px; font-size:11.5px}
+.sr-menu .sr-row{font-size:12.5px; padding:5px 2px}
+.sr-menu .sr-btn{height:46px; padding:0 14px; font-size:14px; margin-top:8px;
+  display:flex; align-items:center; justify-content:center}
+.sr-menu .sr-rankbox{margin:8px 0 4px; padding:8px 11px}
+.sr-menu .sr-note{margin-top:9px; font-size:9.5px; line-height:1.6}
 .sr-vs{justify-content:center}
 .sr-screen.sr-vs{justify-content:center}
+
 @media (max-height:800px){
   .sr-menu{padding:12px 12px 10px}
-  .sr-menu .sr-title{font-size:27px}
-  .sr-menu .sr-sub{margin-bottom:8px}
-  .sr-menu .sr-ch{margin-bottom:6px;font-size:11px}
-  .sr-menu .sr-row{font-size:12px;padding:2px 0}
-  .sr-menu .sr-btn{height:42px;font-size:13.5px;margin-top:6px}
-  .sr-menu .sr-rankbox{padding:7px 10px;margin:6px 0 3px}
-  .sr-menu .sr-note{font-size:9px;margin-top:6px}
+  .sr-menu .sr-title{font-size:26px}
+  .sr-menu .sr-sub{margin-bottom:8px; font-size:9px}
+  .sr-menu .sr-ch{margin-bottom:6px; font-size:10.5px; padding:7px 10px}
+  .sr-menu .sr-row{font-size:11.5px; padding:3px 2px}
+  .sr-menu .sr-btn{height:40px; font-size:13px; margin-top:6px}
+  .sr-menu .sr-rankbox{padding:7px 10px; margin:6px 0 3px}
+  .sr-menu .sr-note{font-size:9px; margin-top:6px}
 }
-/* 排行榜与账号 */
-.sr-btn.board{background:linear-gradient(180deg,rgba(120,200,255,.20),rgba(60,120,200,.10));
-  border-color:rgba(120,200,255,.55);color:#cfe9ff}
-.sr-tabs{display:flex;gap:6px;margin:10px 0 8px}
-.sr-tab{flex:1;height:33px;border-radius:9px;border:1px solid rgba(255,255,255,.16);
-  background:rgba(255,255,255,.05);color:#a9c2d4;font-size:12px;font-weight:700;cursor:pointer}
-.sr-tab.on{background:linear-gradient(180deg,rgba(120,200,255,.28),rgba(60,120,200,.14));
-  border-color:rgba(140,210,255,.7);color:#e6f4ff;box-shadow:0 0 14px rgba(90,170,255,.35)}
-.sr-bd-body{max-height:52vh;overflow-y:auto;margin:2px 0 4px;padding-right:2px}
-.sr-bd-row{display:flex;align-items:center;gap:8px;padding:7px 10px;margin:4px 0;border-radius:8px;
-  background:rgba(255,255,255,.04);font-size:12.5px;color:#bdd3e2}
-.sr-bd-rk{width:22px;text-align:center;font-weight:800;font-size:12px;color:rgba(255,255,255,.4)}
-.sr-bd-row.top1 .sr-bd-rk{color:#ffd94a}
-.sr-bd-row.top2 .sr-bd-rk{color:#dfe6ee}
+
+/* ---------- 排行榜 ---------- */
+.sr-tabs{
+  display:flex; gap:5px; margin:12px 0 10px; padding:4px; border-radius:12px;
+  background:rgba(0,0,0,.28); border:1px solid rgba(255,255,255,.06);
+}
+.sr-tab{
+  flex:1; height:31px; border-radius:9px; border:1px solid transparent; cursor:pointer;
+  background:transparent; color:#8fa9bc; font-size:11.5px; font-weight:700; font-family:inherit;
+  letter-spacing:.04em; transition:color .2s, background .2s, box-shadow .2s, transform .18s;
+}
+.sr-tab:hover{color:#cfe9ff}
+.sr-tab.on{
+  color:#f2fbff;
+  background:linear-gradient(180deg,rgba(120,200,255,.30),rgba(60,120,200,.16));
+  border-color:rgba(140,210,255,.55);
+  box-shadow:0 0 16px rgba(90,170,255,.35), inset 0 1px 0 rgba(255,255,255,.16);
+}
+.sr-bd-body{max-height:44vh; overflow-y:auto; margin:4px 0 4px; padding-right:3px; scroll-behavior:smooth}
+.sr-bd-body::-webkit-scrollbar{width:4px}
+.sr-bd-body::-webkit-scrollbar-thumb{background:rgba(120,200,255,.25); border-radius:2px}
+.sr-bd-row{
+  display:flex; align-items:center; gap:9px; padding:8px 11px; margin:4px 0; border-radius:10px;
+  background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015));
+  font-size:12.5px; color:#bdd3e2; border:1px solid rgba(255,255,255,.03);
+  transition:transform .18s, background .2s, border-color .2s;
+  animation:srRowIn .38s cubic-bezier(.22,1,.36,1) both;
+}
+.sr-bd-row:hover{transform:translateX(2px); background:rgba(255,255,255,.075)}
+.sr-bd-rk{width:22px; text-align:center; font-weight:800; font-size:12px; color:rgba(255,255,255,.36); flex:none}
+.sr-bd-row.top1{background:linear-gradient(90deg,rgba(255,200,80,.16),rgba(255,200,80,.02)); border-color:rgba(255,214,120,.30)}
+.sr-bd-row.top2{background:linear-gradient(90deg,rgba(220,232,244,.12),rgba(220,232,244,.02))}
+.sr-bd-row.top3{background:linear-gradient(90deg,rgba(200,140,90,.13),rgba(200,140,90,.02))}
+.sr-bd-row.top1 .sr-bd-rk{color:var(--gold); text-shadow:0 0 12px rgba(255,200,80,.7)}
+.sr-bd-row.top2 .sr-bd-rk{color:#e4ebf3}
 .sr-bd-row.top3 .sr-bd-rk{color:#e0a06a}
-.sr-bd-nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#eaf4ff}
-.sr-bd-nm i{font-style:normal;font-size:9px;margin-left:5px;padding:1px 5px;border-radius:6px;
-  background:rgba(120,200,255,.25);color:#cfe9ff}
-.sr-bd-vl{font-size:11.5px;color:#ffd98a;white-space:nowrap}
-.sr-bd-row.me{background:linear-gradient(90deg,rgba(120,200,255,.20),rgba(120,200,255,.04));
-  border:1px solid rgba(140,210,255,.45)}
-.sr-bd-empty{padding:26px 10px;text-align:center;font-size:12px;color:rgba(210,230,245,.5)}
-.sr-bd-note{font-size:10px;color:rgba(190,215,235,.55);text-align:center;margin:6px 0 8px;line-height:1.5}
-.sr-input{width:100%;height:42px;margin-top:8px;border-radius:10px;padding:0 12px;
-  background:rgba(255,255,255,.06);border:1px solid rgba(140,210,255,.28);color:#eaf4ff;
-  font-size:14px;outline:none;-webkit-user-select:text;user-select:text}
-.sr-input:focus{border-color:rgba(140,210,255,.75);box-shadow:0 0 12px rgba(90,170,255,.3)}
-.sr-acct-msg{font-size:11.5px;line-height:1.6;color:rgba(200,220,235,.6);margin:10px 2px 4px;min-height:16px}
+.sr-bd-nm{flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#eaf4ff; letter-spacing:.02em}
+.sr-bd-nm i{font-style:normal; font-size:9px; margin-left:5px; padding:1px 6px; border-radius:6px;
+  background:rgba(120,200,255,.22); color:#cfe9ff; letter-spacing:.06em}
+.sr-bd-vl{font-size:11.5px; color:#ffd98a; white-space:nowrap; font-weight:600}
+.sr-bd-row.me{
+  background:linear-gradient(90deg,rgba(120,200,255,.20),rgba(120,200,255,.03));
+  border-color:rgba(140,210,255,.45);
+  box-shadow:0 0 18px rgba(90,180,255,.20);
+}
+.sr-bd-empty{padding:30px 10px; text-align:center; font-size:11.5px; color:rgba(210,230,245,.5); line-height:1.9}
+.sr-bd-note{font-size:9.5px; color:rgba(190,215,235,.55); text-align:center; margin:7px 0 9px; line-height:1.6}
+
+/* ---------- 输入与账号 ---------- */
+.sr-input{
+  width:100%; height:44px; margin-top:9px; border-radius:12px; padding:0 13px; box-sizing:border-box;
+  background:rgba(255,255,255,.055); border:1px solid rgba(140,210,255,.24); color:#eaf4ff;
+  font-size:14px; font-family:inherit; outline:none;
+  -webkit-user-select:text; user-select:text; -webkit-appearance:none; appearance:none;
+  transition:border-color .2s, box-shadow .2s, background .2s;
+}
+.sr-input::placeholder{color:rgba(170,200,220,.45)}
+.sr-input:focus{
+  border-color:rgba(150,235,255,.72); background:rgba(255,255,255,.075);
+  box-shadow:0 0 0 3px rgba(90,180,255,.12), 0 0 20px rgba(90,180,255,.22);
+}
+.sr-acct-msg{font-size:11px; line-height:1.65; color:rgba(200,220,235,.62); margin:11px 2px 4px; min-height:16px}
 .sr-acct-msg.bad{color:#ff9a8a}
 .sr-acct-msg.ok{color:#8ee6b6}
-.sr-bd-body{max-height:44vh}
 .sr-board{padding-bottom:14px}
-.sr-menu .sr-grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-.sr-menu .sr-grid2 .sr-btn{margin-top:0;height:44px;font-size:13px;padding:0 6px}
-@media (max-height:800px){ .sr-menu .sr-grid2 .sr-btn{height:38px;font-size:12px} }
-.sr-input{box-sizing:border-box;-webkit-appearance:none;appearance:none}
+.sr-menu .sr-grid2{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px}
+.sr-menu .sr-grid2 .sr-btn{margin-top:0; height:44px; font-size:12.5px; padding:0 6px; letter-spacing:.04em}
+@media (max-height:800px){ .sr-menu .sr-grid2 .sr-btn{height:38px; font-size:11.5px} }
+
+/* ---------- 关键帧 ---------- */
+@keyframes srFadeIn{from{opacity:0}to{opacity:1}}
+@keyframes srCardIn{from{opacity:0; transform:translateY(18px) scale(.965); filter:blur(6px)}
+  to{opacity:1; transform:none; filter:blur(0)}}
+@keyframes srRise{from{opacity:0; transform:translateY(10px)}to{opacity:1; transform:none}}
+@keyframes srRowIn{from{opacity:0; transform:translateX(-8px)}to{opacity:1; transform:none}}
+@keyframes srCoverIn{from{opacity:0; transform:translateY(16px) scale(.985)}to{opacity:1; transform:none}}
+@keyframes srSheen{0%{transform:translateX(0) rotate(16deg)}100%{transform:translateX(420%) rotate(16deg)}}
+@keyframes srSpin{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+@keyframes srBreath{0%,100%{filter:brightness(1)}50%{filter:brightness(1.16)}}
+@keyframes srGlowPulse{
+  0%,100%{box-shadow:0 10px 26px rgba(0,30,70,.55), 0 0 22px rgba(90,200,255,.20), inset 0 1px 0 rgba(255,255,255,.18)}
+  50%{box-shadow:0 12px 30px rgba(0,30,70,.55), 0 0 42px rgba(110,225,255,.46), inset 0 1px 0 rgba(255,255,255,.28)}
+}
+@keyframes srLogoBreath{
+  0%,100%{filter:drop-shadow(0 0 16px rgba(120,215,255,.55)) drop-shadow(0 0 44px rgba(60,150,255,.32))}
+  50%{filter:drop-shadow(0 0 26px rgba(150,228,255,.85)) drop-shadow(0 0 74px rgba(80,170,255,.5))}
+}
+@keyframes srDrift{0%{transform:translate3d(-3%,0,0) scale(1)}100%{transform:translate3d(3%,-2%,0) scale(1.04)}}
+@keyframes srStar{0%{transform:translate3d(0,0,0)}100%{transform:translate3d(-140px,70px,0)}}
+
+@media (prefers-reduced-motion: reduce){
+  .sr-card,.sr-card>*,.sr-screen,.sr-bd-row,.sr-cover-inner{animation:none!important}
+  .sr-logo,.sr-btn.primary,.sr-cover-go,.sr-cover::before,.sr-cover-bg,.sr-cover-stars,.sr-btn::after{animation:none!important}
+}
 
 html,body{margin:0;height:100%;overflow:hidden;background:#04060e}
 #app{position:fixed;inset:0}
@@ -666,9 +977,14 @@ function loadSave() {
   } catch (e) { /* 存储不可用时退回内存 */ }
 }
 
-function persist() {
+function persistLocal() {
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); } catch (e) { /* ignore */ }
+}
+
+function persist() {
+  persistLocal();
   try { if (typeof Rank !== 'undefined' && Rank.maybeSubmit) Rank.maybeSubmit(); } catch (e) { /* ignore */ }
+  try { if (typeof Cloud !== 'undefined' && Cloud.schedule) Cloud.schedule(); } catch (e) { /* ignore */ }
 }
 
 
@@ -685,6 +1001,116 @@ try {
 function saveAcc() {
   try { localStorage.setItem(ACC_KEY, JSON.stringify({ name: ACC.name, token: ACC.token })); } catch (e) { /* ignore */ }
 }
+
+function saveWeight(s) {
+  if (!s) return 0;
+  const cl = (s.cleared || []).filter(Boolean).length;
+  return cl * 100000 + (s.bestWave || 0) * 2000 + (s.rankMerit || 0) * 20
+    + (s.coinsEver || 0) + (s.kills || 0) * 3 + (s.bossKills || 0) * 200;
+}
+
+function applySaveData(obj) {
+  if (!obj || typeof obj !== 'object') return;
+  const d = defaultSave();
+  const merged = Object.assign(d, obj);
+  merged.upg = Object.assign(defaultSave().upg, obj.upg || {});
+  const pad = LEVELS.length;
+  merged.best = (obj.best || []).concat(Array(pad).fill(0)).slice(0, pad);
+  merged.cleared = (obj.cleared || []).concat(Array(pad).fill(false)).slice(0, pad);
+  merged.ach = Object.assign({}, obj.ach || {});
+  for (const k of Object.keys(SAVE)) delete SAVE[k];
+  Object.assign(SAVE, merged);
+  persistLocal();
+}
+
+const Cloud = {
+  state: '',
+  detail: '',
+  timer: 0,
+  lastAt: 0,
+  snapshot: '',
+  note() {
+    if (!ACC.token) return '未登录，进度只保存在这台设备';
+    if (this.state === 'down') return '已从云端载入存档';
+    if (this.state === 'synced') return '进度已同步到云端';
+    if (this.state === 'seed') return '云端无完整存档，已按历史成绩恢复金币/军衔/星区';
+    if (this.state === 'new') return '云端暂无存档，已上传本机进度';
+    if (this.state === 'local') return '本机进度更完整，已上传云端';
+    if (this.state === 'error') return '云端同步失败' + (this.detail ? '：' + this.detail : '');
+    if (this.state === 'uploading') return '正在上传存档…';
+    return '登录后可跨设备同步进度';
+  },
+  seedFromProfile(profile) {
+    if (!profile) return false;
+    const worth = (profile.coins || 0) + (profile.merit || 0) + (profile.kills || 0) * 3
+      + (profile.bestScore || 0) / 10 + (profile.clears || 0) * 500;
+    if (worth < 300) return false;
+    const pad = LEVELS.length;
+    const seed = defaultSave();
+    seed.coinsEver = Math.max(0, profile.coins || 0);
+    seed.kills = Math.max(0, profile.kills || 0);
+    seed.bossKills = Math.max(0, profile.bossKills || 0);
+    seed.bestWave = Math.max(0, profile.deep || 0);
+    seed.rankMerit = Math.max(0, profile.merit || 0);
+    seed.rankTier = Math.max(0, profile.tier || 0);
+    seed.bestScore = Math.max(0, profile.bestScore || 0);
+    const n = Math.min(pad, Math.max(0, profile.clears || 0));
+    const cl = Array(pad).fill(false);
+    for (let i = 0; i < n; i++) cl[i] = true;
+    seed.cleared = cl;
+    for (let i = 0; i < n; i++) seed.unlocked = Math.min(pad, Math.max(seed.unlocked, i + 2));
+    if (saveWeight(seed) <= saveWeight(SAVE)) return false;
+    applySaveData(seed);
+    return true;
+  },
+  async pull() {
+    if (!ACC.token) { this.state = ''; return ''; }
+    try {
+      const js = await Rank.call('/api/save/get');
+      if (!js.exists || !js.data) {
+        let seeded = false;
+        try {
+          const me = await Rank.call('/api/me');
+          seeded = this.seedFromProfile(me.profile);
+        } catch (e) { seeded = false; }
+        this.state = seeded ? 'seed' : 'new';
+        await this.push(true);
+        return this.state;
+      }
+      let remote = null;
+      try { remote = JSON.parse(js.data); } catch (e) { remote = null; }
+      if (!remote) { this.state = 'new'; await this.push(true); return 'new'; }
+      if (saveWeight(remote) > saveWeight(SAVE)) {
+        applySaveData(remote);
+        this.snapshot = JSON.stringify(SAVE);
+        this.state = 'down';
+        return 'down';
+      }
+      this.state = 'local';
+      await this.push(true);
+      return 'local';
+    } catch (e) {
+      this.state = 'error';
+      this.detail = (e && e.message) || '连接失败';
+      return 'error';
+    }
+  },
+  push(force) {
+    if (!ACC.token) return Promise.resolve(false);
+    const data = JSON.stringify(SAVE);
+    if (!force && data === this.snapshot) return Promise.resolve(false);
+    this.snapshot = data;
+    const rev = Math.floor(Date.now() / 1000);
+    return Rank.call('/api/save/put', { data, rev })
+      .then(() => { this.lastAt = Date.now(); if (this.state !== 'down') this.state = 'synced'; return true; })
+      .catch((e) => { this.state = 'error'; this.detail = (e && e.message) || '连接失败'; return false; });
+  },
+  schedule() {
+    if (!ACC.token) return;
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => { this.push(false); }, 2500);
+  }
+};
 
 const BOARD_TABS = [
   { k: 'overall', n: '总榜' },
@@ -864,8 +1290,11 @@ function showAccount() {
     <div class="sr-row"><span>昵称</span><b>${ACC.name}</b></div>
     <div class="sr-row"><span>上传数据</span><b>◈${SAVE.coinsEver || 0} · ${SAVE.kills || 0} 击破 · W${SAVE.bestWave || 0}</b></div>
     <div class="sr-row"><span>段位</span><b>${rankInfo().cur.name}</b></div>
-    <div class="sr-acct-msg ok" id="sr-acct-msg">已登录，成绩会随时同步上榜</div>
+    <div class="sr-row"><span>云存档</span><b>${Cloud.note()}</b></div>
+    <div class="sr-acct-msg ok" id="sr-acct-msg">已登录，成绩与进度会自动同步</div>
     <button class="sr-btn primary" data-act="acct-sync">立即上传当前成绩</button>
+    <button class="sr-btn" data-act="acct-pull">从云端拉取存档</button>
+    <button class="sr-btn gold" data-act="acct-upload">上传本机存档到云端</button>
     <button class="sr-btn ghost" data-act="board">查看排行榜</button>
     <button class="sr-btn ghost" data-act="acct-logout">退出登录</button>
     <button class="sr-btn ghost" data-act="menu">返回母港</button>` : `
@@ -904,6 +1333,8 @@ async function doAcct(kind) {
     else await Rank.register(name, pass);
     Sfx.clear();
     Rank.maybeSubmit(true);
+    acctMsg('正在同步云端存档…', true);
+    await Cloud.pull();
     showAccount();
   } catch (e) {
     acctMsg((e && e.message) || '网络异常，请稍后重试', false);
@@ -1006,6 +1437,8 @@ const G = {
   score: 0, coinsRun: 0, kills: 0, need: 14,
   combo: 0, comboT: 0, maxCombo: 1,
   shake: 0, flash: 0, hitstop: 0, slowT: 0, nums: [],
+  fx: [], hurt: 0, meteorT: 2.5, meteors: [], planet: null, dust: [],
+  sm: { score: 0, coins: 0, ult: 0, bossHp: 1, combo: 0 },
   card: null, lastChapter: -1, bossIntro: 0,
   player: null,
   enemies: [], pbullets: [], ebullets: [], beams: [], coins: [], parts: [], drops: [], rocks: [], rockT: 0,
@@ -1025,7 +1458,8 @@ function resize() {
   if (!canvas) return;
   const w = wrap.clientWidth || window.innerWidth;
   const h = wrap.clientHeight || window.innerHeight;
-  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const _w = wrap.clientWidth || window.innerWidth;
+  dpr = Math.min(window.devicePixelRatio || 1, _w < 520 ? 1.5 : 2);
   canvas.width = Math.floor(w * dpr);
   canvas.height = Math.floor(h * dpr);
   canvas.style.width = w + 'px';
@@ -1854,6 +2288,10 @@ function fireUlt() {
   G.ultFx = 1.2;
   G.flash = 1;
   G.shake = 22;
+  ring(p.x, p.y, 10, G.W * 1.05, '#d8f8ff', 0.75, 6, true);
+  ring(p.x, p.y, 6, G.W * 0.55, '#8fe6ff', 0.55, 3);
+  flare(p.x, p.y, 200, '#c8f4ff', 0.5);
+  sparks(p.x, p.y, '#eafcff', 26, 520, 0);
   G.ebullets.length = 0;
   G.beams.length = 0;
   [...G.enemies].forEach((e) => hurtEnemy(e, 3));
@@ -2122,6 +2560,8 @@ function hurtEnemy(e, dmg, crit) {
     addNum(e.x, e.y - 12, Math.round(dmg), '#ffd94a', 20);
     G.hitstop = Math.max(G.hitstop, 0.03);
     for (let i = 0; i < 5; i++) parts(e.x, e.y, '#ffe9a8', 1.1);
+    sparks(e.x, e.y, '#ffe6a8', 7, 260);
+    flare(e.x, e.y, 26, '#ffd24a', 0.18);
   }
   if (e.hp <= 0) {
     killEnemy(e);
@@ -2332,6 +2772,10 @@ function damagePlayer() {
   p.invuln = 2.0;
   G.combo = 0; G.comboT = 0;
   G.shake = 18; G.flash = 0.85;
+  G.hurt = 1;
+  ring(p.x, p.y, 8, 86, '#ff5c7a', 0.6, 4, true);
+  ring(p.x, p.y, 4, 46, '#ffffff', 0.32, 2);
+  sparks(p.x, p.y, '#ff8fa3', 14, 300);
   explode(p.x, p.y, '#ff5c7a', 22);
   Sfx.hurt();
   if (p.lives <= 0) {
@@ -2346,6 +2790,9 @@ function useBomb() {
   p.bombCd = 0.8;
   G.flash = 1;
   G.shake = 16;
+  ring(p.x, p.y, 8, G.W * 0.95, '#8fe6ff', 0.62, 5, true);
+  ring(p.x, p.y, 4, G.W * 0.5, '#ffffff', 0.4, 2.4);
+  flare(p.x, p.y, 160, '#a9ecff', 0.45);
   Sfx.bomb();
   G.beams = [];
   // 清弹
@@ -2390,6 +2837,11 @@ function damageBoss(dmg, crit) {
     addMerit(G.mode === 'bossrush' ? 150 : 120);
     G.slowT = 0.55;
     G.hitstop = Math.max(G.hitstop, 0.16);
+    ring(b.x, b.y, 12, b.r * 9, '#ffd24a', 0.9, 7, true);
+    ring(b.x, b.y, 8, b.r * 5, '#ffffff', 0.6, 3);
+    ring(b.x, b.y, 6, b.r * 3, '#ffb347', 0.42, 2);
+    flare(b.x, b.y, b.r * 3.4, '#ffcf85', 0.6);
+    sparks(b.x, b.y, '#ffd98a', 30, 420);
     SAVE.bossKills += 1;
     G.score += 3000;
     for (let i = 0; i < 6; i++) {
@@ -2411,6 +2863,37 @@ function damageBoss(dmg, crit) {
   }
 }
 
+/* ---------------- 特效层 ---------------- */
+const Ease = {
+  outCubic: (t) => 1 - (1 - t) ** 3,
+  outExpo: (t) => (t >= 1 ? 1 : 1 - 2 ** (-10 * t)),
+  outBack: (t) => { const c = 1.70158; return 1 + (c + 1) * (t - 1) ** 3 + c * (t - 1) ** 2; },
+  inOutCubic: (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2)
+};
+function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+function lerp(a, b, k) { return a + (b - a) * k; }
+
+/** 冲击波光环 */
+function ring(x, y, r0, r1, color, life, width, fill) {
+  G.fx.push({ t: 'ring', x, y, r0, r1, color, life: life || 0.55, max: life || 0.55, w: width || 3, fill: !!fill });
+}
+/** 柔和光斑 */
+function flare(x, y, r, color, life) {
+  G.fx.push({ t: 'flare', x, y, r, color, life: life || 0.4, max: life || 0.4 });
+}
+/** 定向火花（受击/命中反馈） */
+function sparks(x, y, color, n, spd, dir) {
+  for (let i = 0; i < (n || 6); i++) {
+    const a = dir === undefined ? Math.random() * Math.PI * 2 : dir + (Math.random() - 0.5) * 1.5;
+    const sp = (spd || 220) * (0.35 + Math.random() * 0.9);
+    G.parts.push({
+      x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+      life: 0.18 + Math.random() * 0.35, maxLife: 0.5,
+      color: color || '#bff6ff', size: 1.1 + Math.random() * 1.8, grav: 0.2
+    });
+  }
+}
+
 /* ---------------- 粒子 ---------------- */
 function parts(x, y, color, size) {
   G.parts.push({
@@ -2422,13 +2905,15 @@ function parts(x, y, color, size) {
   });
 }
 function explode(x, y, color, n) {
+  ring(x, y, 3, 14 + n * 1.6, color, 0.4, 2.4);
+  flare(x, y, 18 + n * 1.5, color, 0.26);
   for (let i = 0; i < n; i++) {
     const a = Math.random() * Math.PI * 2;
     const sp = 60 + Math.random() * 320;
     G.parts.push({
       x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
       life: 0.35 + Math.random() * 0.6, maxLife: 0.9,
-      color: Math.random() < 0.35 ? '#ffffff' : color, size: 2 + Math.random() * 3, grav: 0.6
+      color: Math.random() < 0.35 ? '#ffffff' : color, size: 1.6 + Math.random() * 3, grav: 0.6
     });
   }
 }
@@ -2465,6 +2950,185 @@ for (let i = 0; i < 160; i++) {
   stars.push({ x: Math.random(), y: Math.random(), z: 0.3 + Math.random() * 1.7, s: 0.4 + Math.random() * 1.6 });
 }
 
+/* ---------------- 背景层 ---------------- */
+function initBackdrop() {
+  if (!G.planet) {
+    G.planet = { x: 0.86, y: 0.27, r: 96 };
+    G.dust = [];
+    for (let i = 0; i < 44; i++) {
+      G.dust.push({ x: Math.random(), y: Math.random(), z: 0.5 + Math.random() * 2.2, len: 7 + Math.random() * 26 });
+    }
+  }
+}
+
+const BackCache = { neb: new Map(), planet: null, vig: null };
+function nebSprite(color) {
+  let c = BackCache.neb.get(color);
+  if (c) return c;
+  c = document.createElement('canvas');
+  c.width = c.height = 320;
+  const cx = c.getContext('2d');
+  const rg = cx.createRadialGradient(160, 160, 6, 160, 160, 160);
+  rg.addColorStop(0, color);
+  rg.addColorStop(0.55, toRGBA(color, 0.35));
+  rg.addColorStop(1, 'rgba(0,0,0,0)');
+  cx.fillStyle = rg;
+  cx.fillRect(0, 0, 320, 320);
+  BackCache.neb.set(color, c);
+  return c;
+}
+function planetSprite() {
+  if (BackCache.planet) return BackCache.planet;
+  const c = document.createElement('canvas');
+  c.width = c.height = 512;
+  const cx = c.getContext('2d');
+  const cx0 = 256, cy0 = 256, r = 250;
+  const pg = cx.createRadialGradient(cx0 - r * 0.38, cy0 - r * 0.42, r * 0.1, cx0, cy0, r);
+  pg.addColorStop(0, 'rgba(46,66,96,0.5)');
+  pg.addColorStop(0.62, 'rgba(14,22,38,0.62)');
+  pg.addColorStop(1, 'rgba(5,9,18,0.72)');
+  cx.fillStyle = pg;
+  cx.beginPath(); cx.arc(cx0, cy0, r, 0, Math.PI * 2); cx.fill();
+  cx.strokeStyle = 'rgba(150,215,255,0.07)'; cx.lineWidth = r * 0.02;
+  cx.beginPath(); cx.ellipse(cx0, cy0, r * 1.46, r * 0.30, -0.4, 0, Math.PI * 2); cx.stroke();
+  cx.beginPath(); cx.arc(cx0, cy0, r - 0.8, 0, Math.PI * 2);
+  const rim = cx.createLinearGradient(cx0 - r, cy0 - r, cx0 + r * 0.4, cy0 + r);
+  rim.addColorStop(0, 'rgba(150,225,255,0.20)');
+  rim.addColorStop(0.5, 'rgba(0,0,0,0)');
+  cx.strokeStyle = rim; cx.lineWidth = 1.6; cx.stroke();
+  BackCache.planet = c;
+  return c;
+}
+
+function drawBackdrop(L, fullW, dt) {
+  initBackdrop();
+  const d = dt || 0.016;
+
+  // 深空底色
+  const g = ctx.createLinearGradient(0, -20, fullW * 0.4, G.H);
+  g.addColorStop(0, L.sky[0]); g.addColorStop(0.5, L.sky[1]); g.addColorStop(1, L.sky[2]);
+  ctx.fillStyle = g;
+  ctx.fillRect(-G.offsetX - 40, -40, fullW + 80, G.H + 80);
+
+  // 星云（慢速漂移 + 呼吸）
+  for (let i = 0; i < 3; i++) {
+    const span = fullW + 760;
+    const nx = ((((G.bgT * (7 + i * 6) + i * 320) % span) + span) % span) - 380 - G.offsetX;
+    const ny = G.H * (0.24 + i * 0.25);
+    const rad = 250 + i * 90;
+    const sp = nebSprite(L.nebula[i % L.nebula.length]);
+    const dr = rad * 1.55;
+    ctx.globalAlpha = 0.45 + 0.24 * Math.sin(G.bgT * 0.22 + i * 1.7);
+    ctx.drawImage(sp, nx - dr, ny - dr, dr * 2, dr * 2);
+  }
+  ctx.globalAlpha = 1;
+
+  // 行星剪影 + 环带
+  const pl = G.planet;
+  const spanP = fullW + 460;
+  const px = (((pl.x * fullW - G.bgT * 3.4) % spanP) + spanP) % spanP - 230 - G.offsetX;
+  const py = pl.y * G.H;
+  const pr = Math.min(pl.r, G.W * 0.26);
+  ctx.save();
+  ctx.globalAlpha = 0.62;
+  const psz = pr * 2.5;
+  ctx.drawImage(planetSprite(), px - psz / 2, py - psz / 2, psz, psz);
+  ctx.restore();
+
+  // 星点：三层视差 + 闪烁
+  ctx.save();
+  for (let i = 0; i < stars.length; i++) {
+    const st = stars[i];
+    const x = (((st.x * fullW - G.bgT * 40 * st.z) % fullW) + fullW) % fullW - G.offsetX;
+    const y = st.y * G.H;
+    const tw = 0.62 + 0.38 * Math.sin(G.time * (0.8 + st.z * 0.8) + i * 1.7);
+    ctx.globalAlpha = (0.18 + st.z * 0.34) * tw;
+    ctx.fillStyle = L.star;
+    const s = st.z > 1.5 ? st.s * 1.5 : st.s;
+    ctx.fillRect(x, y, s, s);
+  }
+  ctx.restore();
+  ctx.globalAlpha = 1;
+
+  // 尘埃流
+  ctx.save();
+  ctx.strokeStyle = L.star;
+  for (let i = 0; i < G.dust.length; i++) {
+    const du = G.dust[i];
+    const span = fullW + 240;
+    const x = ((((du.x * fullW - G.bgT * 95 * du.z) % span) + span) % span) - 120 - G.offsetX;
+    const y = du.y * G.H;
+    ctx.globalAlpha = 0.08 + du.z * 0.05;
+    ctx.lineWidth = 0.8 + du.z * 0.4;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + du.len * (0.5 + du.z * 0.5), y); ctx.stroke();
+  }
+  ctx.restore();
+  ctx.globalAlpha = 1;
+
+  // 流星
+  G.meteorT -= d;
+  if (G.meteorT <= 0) {
+    G.meteorT = 4.5 + Math.random() * 6.5;
+    G.meteors.push({
+      x: Math.random() * fullW - G.offsetX, y: Math.random() * G.H * 0.45 - 60,
+      vx: -(440 + Math.random() * 320), vy: 260 + Math.random() * 190, life: 1.5, max: 1.5
+    });
+  }
+  ctx.save();
+  for (let i = G.meteors.length - 1; i >= 0; i--) {
+    const m = G.meteors[i];
+    m.life -= d; m.x += m.vx * d; m.y += m.vy * d;
+    if (m.life <= 0) { G.meteors.splice(i, 1); continue; }
+    const k = Math.max(0, m.life / m.max);
+    const tx = m.x - m.vx * 0.24, ty = m.y - m.vy * 0.24;
+    const lg = ctx.createLinearGradient(m.x, m.y, tx, ty);
+    lg.addColorStop(0, 'rgba(215,245,255,' + (0.85 * k).toFixed(3) + ')');
+    lg.addColorStop(1, 'rgba(140,210,255,0)');
+    ctx.strokeStyle = lg; ctx.lineWidth = 1.8; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(m.x, m.y); ctx.lineTo(tx, ty); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,' + (0.9 * k).toFixed(3) + ')';
+    ctx.beginPath(); ctx.arc(m.x, m.y, 1.7, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+  ctx.globalAlpha = 1;
+}
+
+/* ---------------- 发光贴图（性能友好） ---------------- */
+const Glow = { cache: new Map() };
+function toRGBA(col, a) {
+  if (typeof col === 'string' && col.charAt(0) === '#') {
+    const h = col.slice(1);
+    const n = h.length === 3 ? h.split('').map((c) => c + c).join('') : h;
+    const r = parseInt(n.slice(0, 2), 16), g = parseInt(n.slice(2, 4), 16), b = parseInt(n.slice(4, 6), 16);
+    return 'rgba(' + r + ',' + g + ',' + b + ',' + a + ')';
+  }
+  return col;
+}
+function glowSprite(color) {
+  const key = String(color);
+  let c = Glow.cache.get(key);
+  if (c) return c;
+  c = document.createElement('canvas');
+  c.width = 64; c.height = 64;
+  const cx = c.getContext('2d');
+  const rg = cx.createRadialGradient(32, 32, 0, 32, 32, 32);
+  rg.addColorStop(0, toRGBA(color, 1));
+  rg.addColorStop(0.32, toRGBA(color, 0.62));
+  rg.addColorStop(1, toRGBA(color, 0));
+  cx.fillStyle = rg;
+  cx.fillRect(0, 0, 64, 64);
+  Glow.cache.set(key, c);
+  return c;
+}
+function drawGlow(x, y, r, color, alpha) {
+  const sp = glowSprite(color);
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.globalAlpha = alpha === undefined ? 0.4 : alpha;
+  ctx.drawImage(sp, x - r, y - r, r * 2, r * 2);
+  ctx.restore();
+}
+
 function draw(t) {
   if (!ctx) return;
   const L = LEVELS[G.level];
@@ -2477,35 +3141,22 @@ function draw(t) {
   const fullW = G.W + G.offsetX * 2;
 
   // 背景
-  const g = ctx.createLinearGradient(0, 0, fullW * 0.4, G.H);
-  g.addColorStop(0, L.sky[0]); g.addColorStop(0.55, L.sky[1]); g.addColorStop(1, L.sky[2]);
-  ctx.fillStyle = g;
-  ctx.fillRect(-G.offsetX - 20, -20, fullW + 40, G.H + 40);
-
-  // 星云
-  for (let i = 0; i < 2; i++) {
-    const nx = ((G.bgT * (12 + i * 9)) % (fullW + 600)) - 300 - G.offsetX;
-    const rg = ctx.createRadialGradient(nx, G.H * (0.3 + i * 0.35), 20, nx, G.H * (0.3 + i * 0.35), 320);
-    rg.addColorStop(0, L.nebula[i]); rg.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = rg;
-    ctx.fillRect(nx - 320, 0, 640, G.H);
-  }
-
-  // 星点
-  ctx.save();
-  stars.forEach((st) => {
-    const x = ((st.x * fullW - G.bgT * 40 * st.z) % fullW + fullW) % fullW - G.offsetX;
-    const y = st.y * G.H;
-    ctx.globalAlpha = 0.35 + st.z * 0.4;
-    ctx.fillStyle = L.star;
-    ctx.fillRect(x, y, st.s, st.s);
-  });
-  ctx.restore();
+  drawBackdrop(L, fullW, t);
 
   // 屏幕边缘暗角
-  const vg = ctx.createRadialGradient(G.W * 0.5, G.H * 0.5, G.H * 0.3, G.W * 0.5, G.H * 0.5, G.H * 1.0);
-  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.55)');
-  ctx.fillStyle = vg; ctx.fillRect(-G.offsetX, 0, fullW, G.H);
+  if (!BackCache.vig) {
+    const c = document.createElement('canvas');
+    c.width = c.height = 256;
+    const cx2 = c.getContext('2d');
+    const vg2 = cx2.createRadialGradient(128, 128, 40, 128, 128, 128);
+    vg2.addColorStop(0, 'rgba(0,0,0,0)');
+    vg2.addColorStop(0.62, 'rgba(0,0,0,0.20)');
+    vg2.addColorStop(1, 'rgba(0,0,0,0.62)');
+    cx2.fillStyle = vg2;
+    cx2.fillRect(0, 0, 256, 256);
+    BackCache.vig = c;
+  }
+  ctx.drawImage(BackCache.vig, -G.offsetX, 0, fullW, G.H);
 
   // 玩法区域平移到居中
   ctx.save();
@@ -2538,7 +3189,7 @@ function draw(t) {
 
   // 闪白
   if (G.flash > 0) {
-    ctx.fillStyle = 'rgba(255,255,255,' + (G.flash * 0.35) + ')';
+    ctx.fillStyle = 'rgba(255,255,255,' + (G.flash * 0.24).toFixed(3) + ')';
     ctx.fillRect(-G.offsetX, 0, fullW, G.H);
   }
   ctx.restore();
@@ -2672,11 +3323,23 @@ function drawEntities() {
     ctx.restore();
   });
 
-  // 敌方子弹
-  G.ebullets.forEach((b) => {
+  // 敌方子弹：柔光层（批量，减少状态切换）
+  if (G.ebullets.length) {
     ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < G.ebullets.length; i++) {
+      const bb = G.ebullets[i];
+      const cc = KIND_COLOR[bb.kind] || bb.color;
+      const rr = bb.r * 3.2;
+      ctx.globalAlpha = 0.4;
+      ctx.drawImage(glowSprite(cc), bb.x - rr, bb.y - rr, rr * 2, rr * 2);
+    }
+    ctx.restore();
+  }
+  G.ebullets.forEach((b) => {
     const col = KIND_COLOR[b.kind] || b.color;
-    ctx.shadowColor = col; ctx.shadowBlur = 12;
+    ctx.save();
+    ctx.shadowColor = col; ctx.shadowBlur = 8;
     if (b.kind === 'homing') {
       const a = Math.atan2(b.vy, b.vx);
       ctx.translate(b.x, b.y); ctx.rotate(a);
@@ -2734,14 +3397,26 @@ function drawEntities() {
     ctx.restore();
   });
 
-  // 玩家子弹
-  G.pbullets.forEach((b) => {
-    ctx.save();
-    ctx.shadowColor = '#bff6ff'; ctx.shadowBlur = 10;
-    ctx.strokeStyle = '#d8fbff'; ctx.lineWidth = 3; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(b.x - 12, b.y - b.vy * 0.008); ctx.lineTo(b.x, b.y); ctx.stroke();
-    ctx.restore();
-  });
+  // 玩家子弹（能量拖尾）
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.lineCap = 'round';
+  for (let i = 0; i < G.pbullets.length; i++) {
+    const b = G.pbullets[i];
+    const tx = b.x - b.vx * 0.024, ty = b.y - b.vy * 0.024;
+    const lg = ctx.createLinearGradient(b.x, b.y, tx, ty);
+    lg.addColorStop(0, 'rgba(225,252,255,0.95)');
+    lg.addColorStop(0.45, 'rgba(120,222,255,0.48)');
+    lg.addColorStop(1, 'rgba(80,150,255,0)');
+    ctx.strokeStyle = lg;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.lineTo(tx, ty); ctx.stroke();
+    ctx.fillStyle = 'rgba(160,235,255,0.30)';
+    ctx.beginPath(); ctx.arc(b.x, b.y, 4.6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.98)';
+    ctx.beginPath(); ctx.arc(b.x, b.y, 1.9, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
 
   // 敌机
   G.enemies.forEach((e) => drawEnemy(e, L));
@@ -2795,18 +3470,70 @@ function drawEntities() {
     grad.addColorStop(1, 'rgba(120,220,255,0)');
     ctx.fillStyle = grad;
     ctx.fillRect(px, 0, G.W - px, G.H);
-    ctx.fillStyle = 'rgba(255,255,255,' + (0.8 * k).toFixed(3) + ')';
-    ctx.fillRect(px - 3, 0, 7, G.H);
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const beam = ctx.createLinearGradient(px - 26, 0, px + 26, 0);
+    beam.addColorStop(0, 'rgba(140,230,255,0)');
+    beam.addColorStop(0.35, 'rgba(190,245,255,' + (0.45 * k).toFixed(3) + ')');
+    beam.addColorStop(0.5, 'rgba(255,255,255,' + (0.85 * k).toFixed(3) + ')');
+    beam.addColorStop(0.65, 'rgba(190,245,255,' + (0.45 * k).toFixed(3) + ')');
+    beam.addColorStop(1, 'rgba(140,230,255,0)');
+    ctx.fillStyle = beam;
+    ctx.fillRect(px - 26, 0, 52, G.H);
+    ctx.restore();
     ctx.restore();
   }
 
-  // 粒子
-  G.parts.forEach((p) => {
-    const a = Math.max(0, p.life / p.maxLife);
-    ctx.globalAlpha = a;
-    ctx.fillStyle = p.color;
-    ctx.fillRect(p.x, p.y, p.size, p.size);
-  });
+  // 粒子（加法混合发光）
+  if (G.parts.length) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < G.parts.length; i++) {
+      const p = G.parts[i];
+      const a = Math.max(0, p.life / p.maxLife);
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = a * a;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.size * (0.5 + a * 0.7), 0, Math.PI * 2); ctx.fill();
+      if (a > 0.3) {
+        ctx.globalAlpha = a * 0.30;
+        ctx.strokeStyle = p.color; ctx.lineWidth = Math.max(0.7, p.size * 0.5);
+        ctx.beginPath(); ctx.moveTo(p.x, p.y);
+        ctx.lineTo(p.x - p.vx * 0.026, p.y - p.vy * 0.026); ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+  ctx.globalAlpha = 1;
+  drawFx();
+}
+
+/* ---------------- 特效绘制 ---------------- */
+function drawFx() {
+  if (!G.fx.length) return;
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < G.fx.length; i++) {
+    const f = G.fx[i];
+    const k = clamp01(f.life / f.max);
+    if (f.t === 'ring') {
+      const r = lerp(f.r0, f.r1, Ease.outCubic(1 - k));
+      ctx.globalAlpha = k * k;
+      ctx.strokeStyle = f.color;
+      ctx.lineWidth = Math.max(0.6, f.w * k);
+      ctx.beginPath(); ctx.arc(f.x, f.y, r, 0, Math.PI * 2); ctx.stroke();
+      if (f.fill) {
+        ctx.globalAlpha = k * k * 0.18;
+        ctx.fillStyle = f.color;
+        ctx.beginPath(); ctx.arc(f.x, f.y, r, 0, Math.PI * 2); ctx.fill();
+      }
+    } else {
+      const r = f.r * (1.55 - k * 0.55);
+      ctx.globalAlpha = k * k * 0.5;
+      const sp = glowSprite(f.color);
+      ctx.drawImage(sp, f.x - r, f.y - r, r * 2, r * 2);
+    }
+  }
+  ctx.restore();
   ctx.globalAlpha = 1;
 }
 
@@ -2814,15 +3541,35 @@ function drawPlayer(p, L) {
   ctx.save();
   ctx.translate(p.x, p.y);
   ctx.rotate(p.tilt);
-  // 尾焰
-  const fl = 18 + Math.sin(p.engine * 30) * 6;
-  const fg = ctx.createLinearGradient(-14, 0, -14 - fl, 0);
-  fg.addColorStop(0, 'rgba(160,240,255,0.95)');
-  fg.addColorStop(1, 'rgba(80,140,255,0)');
+  // 引擎光晕 + 双层尾焰
+  const pulse = 0.5 + 0.5 * Math.sin(p.engine * 26);
+  const fl = 20 + pulse * 9;
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  const halo = ctx.createRadialGradient(-8, 0, 2, -8, 0, 44);
+  halo.addColorStop(0, 'rgba(120,220,255,0.26)');
+  halo.addColorStop(1, 'rgba(60,120,255,0)');
+  ctx.fillStyle = halo;
+  ctx.beginPath(); ctx.arc(-8, 0, 44, 0, Math.PI * 2); ctx.fill();
+
+  const fg = ctx.createLinearGradient(-11, 0, -12 - fl * 1.7, 0);
+  fg.addColorStop(0, 'rgba(150,238,255,0.90)');
+  fg.addColorStop(0.42, 'rgba(90,180,255,0.34)');
+  fg.addColorStop(1, 'rgba(50,90,255,0)');
   ctx.fillStyle = fg;
   ctx.beginPath();
-  ctx.moveTo(-12, -5); ctx.lineTo(-14 - fl, 0); ctx.lineTo(-12, 5);
+  ctx.moveTo(-11, -6.5);
+  ctx.quadraticCurveTo(-20 - fl, -2.6, -12 - fl * 1.75, 0);
+  ctx.quadraticCurveTo(-20 - fl, 2.6, -11, 6.5);
   ctx.closePath(); ctx.fill();
+
+  ctx.fillStyle = 'rgba(255,255,255,' + (0.52 + pulse * 0.34).toFixed(3) + ')';
+  ctx.beginPath();
+  ctx.moveTo(-11, -2.1);
+  ctx.quadraticCurveTo(-16 - fl * 0.55, -1, -12 - fl * 0.62, 0);
+  ctx.quadraticCurveTo(-16 - fl * 0.55, 1, -11, 2.1);
+  ctx.closePath(); ctx.fill();
+  ctx.restore();
 
   if (p.wings > 0) {
     for (let i = 0; i < p.wings; i++) {
@@ -2855,17 +3602,49 @@ function drawPlayer(p, L) {
   ctx.lineTo(-8, 14);
   ctx.lineTo(2, 6);
   ctx.closePath(); ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = 'rgba(216,248,255,0.72)';
+  ctx.lineWidth = 1.05;
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+  ctx.lineWidth = 0.9;
+  ctx.beginPath(); ctx.moveTo(17.5, 0); ctx.lineTo(-3, 0); ctx.stroke();
 
   // 驾驶舱
   ctx.shadowBlur = 0;
   ctx.fillStyle = L.accent;
   ctx.beginPath(); ctx.ellipse(8, 0, 5, 3.4, 0, 0, Math.PI * 2); ctx.fill();
 
-  // 护盾环
+  // 护盾：六边形能量壳
   if (p.invuln > 0) {
-    ctx.strokeStyle = 'rgba(160,230,255,' + (0.25 + 0.25 * Math.sin(p.invuln * 12)) + ')';
-    ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(0, 0, 26, 0, Math.PI * 2); ctx.stroke();
+    const sa = 0.16 + 0.13 * Math.sin(p.invuln * 10);
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.beginPath();
+    for (let k = 0; k <= 6; k++) {
+      const ang = (Math.PI / 3) * k + p.invuln * 0.55;
+      const x = Math.cos(ang) * 28, y = Math.sin(ang) * 28;
+      if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(110,200,255,' + (sa * 0.45).toFixed(3) + ')';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(170,240,255,' + (sa + 0.18).toFixed(3) + ')';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(220,250,255,' + (sa * 1.5).toFixed(3) + ')';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(0, 0, 22.5, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
+  // 受击红晕
+  if (G.hurt > 0) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.strokeStyle = 'rgba(255,90,120,' + (G.hurt * 0.5).toFixed(3) + ')';
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(0, 0, 25, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
   }
   ctx.restore();
 }
@@ -3428,241 +4207,278 @@ function drawBossIntro() {
   ctx.restore();
 }
 
+function hudPanel(x, y, w, h, r) {
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,0.42)'; ctx.shadowBlur = 16; ctx.shadowOffsetY = 4;
+  ctx.fillStyle = 'rgba(8,18,32,0.60)';
+  roundRect(x, y, w, h, r); ctx.fill();
+  ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+  ctx.strokeStyle = 'rgba(130,215,255,0.20)'; ctx.lineWidth = 1;
+  roundRect(x, y, w, h, r); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,0.035)';
+  roundRect(x + 1, y + 1, w - 2, h * 0.42, r * 0.8); ctx.fill();
+  ctx.restore();
+}
+
+function hudBar(x, y, w, h, k, c1, c2, glowCol) {
+  ctx.fillStyle = 'rgba(255,255,255,0.10)';
+  roundRect(x, y, w, h, h / 2); ctx.fill();
+  const kw = Math.max(0, Math.min(1, k)) * w;
+  if (kw > 1) {
+    const g = ctx.createLinearGradient(x, y, x + w, y);
+    g.addColorStop(0, c1); g.addColorStop(1, c2 || c1);
+    ctx.fillStyle = g;
+    roundRect(x, y, kw, h, h / 2); ctx.fill();
+    if (glowCol) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = 0.55;
+      const sp = glowSprite(glowCol);
+      ctx.drawImage(sp, x + kw - h * 1.9, y - h * 0.9, h * 3.8, h * 2.8);
+      ctx.restore();
+    }
+  }
+  ctx.strokeStyle = 'rgba(255,255,255,0.14)'; ctx.lineWidth = 0.8;
+  roundRect(x, y, w, h, h / 2); ctx.stroke();
+}
+
 function drawHUD() {
   const p = G.player;
   if (!p) return;
   const L = LEVELS[G.level];
   drawFps(L);
   const compact = G.W < 640;
+  const FF = '"PingFang SC","Microsoft YaHei",system-ui,sans-serif';
   ctx.save();
-  ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-  ctx.shadowColor = L.accent; ctx.shadowBlur = 10;
+  ctx.textBaseline = 'middle';
 
-  if (compact) {
-    // 分数
-    ctx.fillStyle = '#fff';
-    ctx.font = '700 22px "PingFang SC","Microsoft YaHei",system-ui,sans-serif';
-    ctx.fillText(String(Math.floor(G.score)), 14, 12);
-    // 连击
-    if (G.combo > 1) {
-      const mult = Math.min(5, 1 + Math.floor(G.combo / 4));
-      ctx.shadowBlur = 0;
-      ctx.globalAlpha = Math.min(1, G.comboT);
-      ctx.fillStyle = '#ffd94a';
-      ctx.font = '700 14px system-ui,sans-serif';
-      ctx.fillText('x' + mult + ' COMBO', 14, 40);
-      ctx.globalAlpha = 1;
-    }
-    // 金币
-    ctx.textAlign = 'right';
-    ctx.fillStyle = '#ffd94a';
-    ctx.font = '700 16px system-ui,sans-serif';
-    ctx.fillText('◈ ' + (SAVE.coins + G.coinsRun), G.W - 52, 16);
-    // 暂停
-    ctx.shadowBlur = 0;
-    ctx.fillStyle = 'rgba(255,255,255,0.14)';
-    roundRect(G.W - 42, 8, 30, 30, 8); ctx.fill();
-    ctx.fillStyle = '#fff';
-    ctx.fillRect(G.W - 35, 15, 4, 16);
-    ctx.fillRect(G.W - 27, 15, 4, 16);
-    // 进度条
-    const bw = G.W - 28, bx = 14, by = 62;
-    ctx.fillStyle = 'rgba(255,255,255,0.14)';
-    roundRect(bx, by, bw, 6, 3); ctx.fill();
-    if (G.boss) {
-      ctx.fillStyle = L.accent;
-      roundRect(bx, by, bw * Math.max(0, G.boss.hp / G.boss.maxHp), 6, 3); ctx.fill();
-      ctx.textAlign = 'center'; ctx.fillStyle = '#fff';
-      ctx.font = '600 11px system-ui,sans-serif';
-      ctx.fillText('BOSS · ' + G.boss.name, G.W / 2, by + 11);
-    } else {
-      ctx.fillStyle = L.accent;
-      roundRect(bx, by, bw * hudProgress(), 6, 3); ctx.fill();
-      ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(255,255,255,0.6)';
-      ctx.font = '600 11px system-ui,sans-serif';
-      ctx.fillText(hudStageText(L), G.W / 2, by + 11);
-    }
-    // 生命
-    ctx.textAlign = 'left';
-    for (let i = 0; i < p.maxLives; i++) {
-      const x = 18 + i * 20, y = 92;
-      ctx.fillStyle = i < p.lives ? '#ff5c7a' : 'rgba(255,255,255,0.18)';
-      ctx.beginPath();
-      ctx.moveTo(x, y + 3);
-      ctx.bezierCurveTo(x - 7, y - 3, x - 3, y - 8, x, y - 4);
-      ctx.bezierCurveTo(x + 3, y - 8, x + 7, y - 3, x, y + 3);
-      ctx.fill();
-    }
-    // 炸弹
-    const bx2 = G.W - 46, by2 = G.H - 48;
-    ctx.globalAlpha = p.bombs > 0 ? 1 : 0.35;
-    ctx.fillStyle = 'rgba(20,40,60,0.85)';
-    ctx.beginPath(); ctx.arc(bx2, by2, 30, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#8fe6ff'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(bx2, by2, 30, 0, Math.PI * 2); ctx.stroke();
-    ctx.fillStyle = '#8fe6ff';
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.font = '700 18px system-ui,sans-serif';
-    ctx.fillText(String(p.bombs), bx2, by2 + 1);
-    ctx.globalAlpha = 1;
-    // 终极充能
-    const ux = 46, uy = G.H - 48, uw = 30;
-    const ready = G.ult >= 100;
-    ctx.globalAlpha = 0.95;
-    ctx.fillStyle = 'rgba(20,30,50,0.85)';
-    ctx.beginPath(); ctx.arc(ux, uy, uw, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = ready ? '#d8f8ff' : 'rgba(140,200,255,0.35)';
-    ctx.lineWidth = ready ? 3 : 2;
-    ctx.beginPath();
-    ctx.arc(ux, uy, uw, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, G.ult / 100));
-    ctx.stroke();
-    ctx.fillStyle = ready ? '#eafcff' : 'rgba(180,220,255,0.7)';
-    ctx.font = '700 13px system-ui,sans-serif';
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(ready ? 'E' : Math.round(G.ult) + '', ux, uy + 1);
-    ctx.globalAlpha = 1;
-    // 武器
-    ctx.globalAlpha = 0.95;
-    ctx.fillStyle = 'rgba(20,30,50,0.85)';
-    ctx.beginPath(); ctx.arc(G.W - 46, G.H - 120, 20, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = 'rgba(140,200,255,0.45)'; ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.arc(G.W - 46, G.H - 120, 20, 0, Math.PI * 2); ctx.stroke();
-    ctx.fillStyle = '#cfeaff';
-    ctx.font = '700 13px system-ui,sans-serif';
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(WEAPONS[G.weapon || 0].short, G.W - 46, G.H - 119);
-    ctx.globalAlpha = 1;
-    // 构筑计数
-    if (G.perkCount > 0) {
-      ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-      ctx.fillStyle = 'rgba(200,240,255,0.75)';
-      ctx.font = '600 11px system-ui,sans-serif';
-      ctx.fillText('构筑 ' + buildCount(), 16, G.H - 140);
-    }
-    // 提示
-    if (G.hintT > 0 && G.level === 0 && G.achT <= 0) {
-      ctx.globalAlpha = Math.min(1, G.hintT);
-      ctx.fillStyle = 'rgba(255,255,255,0.88)';
-      ctx.font = '500 12px "PingFang SC",system-ui,sans-serif';
-      ctx.textBaseline = 'top';
-      ctx.fillText('拖动屏幕上下闪避 · 自动开火', G.W / 2, G.H - 118);
-      ctx.fillText('右下炸弹 · 左下圆环充能满后放大招', G.W / 2, G.H - 98);
-      ctx.globalAlpha = 1;
-    }
-    ctx.restore();
-    return;
-  }
-
-  // 横向宽屏布局
-  ctx.fillStyle = '#fff';
-  ctx.font = '700 28px "PingFang SC","Microsoft YaHei",system-ui,sans-serif';
-  ctx.fillText(String(Math.floor(G.score)).padStart(6, '0'), 22, 18);
-  ctx.shadowBlur = 0;
-
-  if (G.combo > 1) {
-    const mult = Math.min(5, 1 + Math.floor(G.combo / 4));
-    ctx.fillStyle = '#ffd94a';
-    ctx.font = '700 20px system-ui,sans-serif';
-    ctx.globalAlpha = Math.min(1, G.comboT);
-    ctx.fillText('COMBO x' + mult + '  (' + G.combo + ')', 24, 54);
-    ctx.globalAlpha = 1;
-  }
-
-  ctx.textAlign = 'right';
-  ctx.fillStyle = '#ffd94a';
-  ctx.font = '700 22px system-ui,sans-serif';
-  ctx.fillText('◈ ' + (SAVE.coins + G.coinsRun), G.W - 60, 22);
-
-  ctx.fillStyle = 'rgba(255,255,255,0.12)';
-  roundRect(G.W - 52, 14, 34, 34, 8); ctx.fill();
-  ctx.fillStyle = '#fff';
-  ctx.fillRect(G.W - 44, 22, 5, 18);
-  ctx.fillRect(G.W - 34, 22, 5, 18);
+  /* ---------- 分数面板 ---------- */
+  const padX = compact ? 10 : 18;
+  const topY = compact ? 8 : 14;
+  const panelW = compact ? 126 : 208;
+  const panelH = compact ? 46 : 54;
+  hudPanel(padX, topY, panelW, panelH, 13);
+  ctx.fillStyle = 'rgba(120,228,255,0.9)';
+  roundRect(padX + 9, topY + 11, 2.6, panelH - 22, 1.3); ctx.fill();
 
   ctx.textAlign = 'left';
-  for (let i = 0; i < p.maxLives; i++) {
-    const x = 24 + i * 26, y = 86;
-    ctx.fillStyle = i < p.lives ? '#ff5c7a' : 'rgba(255,255,255,0.18)';
-    ctx.beginPath();
-    ctx.moveTo(x, y + 4);
-    ctx.bezierCurveTo(x - 9, y - 4, x - 4, y - 11, x, y - 5);
-    ctx.bezierCurveTo(x + 4, y - 11, x + 9, y - 4, x, y + 4);
-    ctx.fill();
+  ctx.font = '700 ' + (compact ? 8 : 9) + 'px ' + FF;
+  ctx.fillStyle = 'rgba(150,205,232,0.72)';
+  ctx.fillText('S C O R E', padX + 19, topY + (compact ? 13 : 16));
+
+  const scoreTxt = String(Math.round(G.sm.score || 0)).padStart(compact ? 4 : 6, '0');
+  ctx.font = '800 ' + (compact ? 21 : 26) + 'px ' + FF;
+  ctx.fillStyle = '#f4fcff';
+  ctx.fillText(scoreTxt, padX + 18, topY + panelH - (compact ? 15 : 18));
+  ctx.shadowBlur = 0;
+
+  /* ---------- 连击 ---------- */
+  if (G.combo > 1 && G.comboT > 0) {
+    const mult = Math.min(5, 1 + Math.floor(G.combo / 4));
+    const cy = topY + panelH + (compact ? 9 : 11);
+    const a = Math.min(1, G.comboT * 1.3);
+    ctx.globalAlpha = a;
+    ctx.font = '800 ' + (compact ? 12 : 14) + 'px ' + FF;
+    const label = '×' + mult;
+    const lw = ctx.measureText(label).width;
+    ctx.fillStyle = 'rgba(255,214,90,0.95)';
+    ctx.shadowColor = 'rgba(255,190,80,0.7)'; ctx.shadowBlur = 10;
+    ctx.fillText(label, padX + 2, cy + 7);
+    ctx.shadowBlur = 0;
+    ctx.font = '700 8px ' + FF;
+    ctx.fillStyle = 'rgba(255,235,170,0.62)';
+    ctx.fillText('COMBO ' + G.combo, padX + lw + 8, cy + 8);
+    // 倒计时细条
+    const cwid = 54;
+    ctx.fillStyle = 'rgba(255,255,255,0.12)';
+    roundRect(padX + lw + 8, cy + 15, cwid, 2.6, 1.3); ctx.fill();
+    ctx.fillStyle = 'rgba(255,206,90,0.85)';
+    roundRect(padX + lw + 8, cy + 15, cwid * Math.min(1, G.comboT), 2.6, 1.3); ctx.fill();
+    ctx.globalAlpha = 1;
   }
 
-  const pw = Math.min(360, G.W * 0.34);
-  const px = (G.W - pw) / 2, py = 20;
-  ctx.fillStyle = 'rgba(255,255,255,0.14)';
-  roundRect(px, py, pw, 8, 4); ctx.fill();
+  /* ---------- 生命条 ---------- */
+  const lifeY = topY + panelH + 8;
+  const lifeW = panelW;
+  const lifeK = p.lives / Math.max(1, p.maxLives);
+  hudPanel(padX, lifeY, lifeW, compact ? 20 : 22, 9);
+  ctx.font = '800 9px ' + FF;
+  ctx.fillStyle = 'rgba(255,180,195,0.85)';
+  ctx.textAlign = 'left';
+  ctx.fillText('HULL', padX + 9, lifeY + (compact ? 10 : 11));
+  const numTxt = p.lives + '/' + p.maxLives;
+  ctx.font = '800 ' + (compact ? 9 : 10) + 'px ' + FF;
+  const numW = ctx.measureText(numTxt).width;
+  const lbx = padX + (compact ? 40 : 48);
+  const lbw = lifeW - (compact ? 40 : 48) - numW - 14;
+  hudBar(lbx, lifeY + (compact ? 7 : 8), lbw, compact ? 6 : 7, lifeK,
+    'rgba(255,120,150,0.95)', 'rgba(255,80,120,0.95)', '#ff6384');
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#ffd8e2';
+  ctx.fillText(numTxt, padX + lifeW - 8, lifeY + (compact ? 10 : 11));
+
+  /* ---------- 金币 ---------- */
+  const coinTxt = String(Math.round(G.sm.coins || 0));
+  ctx.textAlign = 'right';
+  ctx.font = '800 ' + (compact ? 15 : 18) + 'px ' + FF;
+  const cwidTxt = ctx.measureText(coinTxt).width;
+  const boxW = cwidTxt + (compact ? 40 : 46);
+  const boxX = G.W - padX - (compact ? 42 : 48) - boxW;
+  hudPanel(boxX, topY, boxW, compact ? 30 : 34, 12);
+  ctx.fillStyle = '#ffd24a';
+  ctx.font = '800 ' + (compact ? 13 : 15) + 'px ' + FF;
+  ctx.fillText('◈', boxX + boxW - (compact ? 12 : 14) - cwidTxt, topY + (compact ? 15 : 17));
+  ctx.fillStyle = '#ffe9a3';
+  ctx.shadowColor = 'rgba(255,200,80,0.55)'; ctx.shadowBlur = 10;
+  ctx.fillText(coinTxt, boxX + boxW - (compact ? 22 : 26), topY + (compact ? 15 : 17));
+  ctx.shadowBlur = 0;
+
+  /* ---------- 暂停按钮 ---------- */
+  const pzS = compact ? 30 : 34;
+  const pzX = G.W - padX - pzS, pzY = topY + (compact ? 0 : 0);
+  hudPanel(pzX, pzY, pzS, pzS, 10);
+  ctx.fillStyle = 'rgba(230,250,255,0.92)';
+  const barW = compact ? 3.4 : 4;
+  roundRect(pzX + pzS * 0.34, pzY + pzS * 0.30, barW, pzS * 0.40, 1.2); ctx.fill();
+  roundRect(pzX + pzS * 0.52, pzY + pzS * 0.30, barW, pzS * 0.40, 1.2); ctx.fill();
+
+  /* ---------- 进度 / BOSS 血条 ---------- */
+  const prW = compact ? G.W - padX * 2 : Math.min(380, G.W * 0.36);
+  const prX = compact ? padX : (G.W - prW) / 2;
+  const prY = compact ? (lifeY + (compact ? 20 : 22) + 10) : topY + 4;
+  const prH = compact ? 6 : 8;
+
   if (G.boss) {
-    ctx.fillStyle = L.accent;
-    roundRect(px, py, pw * Math.max(0, G.boss.hp / G.boss.maxHp), 8, 4); ctx.fill();
+    const bk = Math.max(0, G.sm.bossHp);
+    const pulse = 0.75 + 0.25 * Math.sin(G.time * 5);
+    hudBar(prX, prY, prW, prH, bk,
+      'rgba(255,110,120,0.95)', 'rgba(255,60,90,0.95)', '#ff5c7a');
+    ctx.save();
+    ctx.globalAlpha = 0.5 * pulse;
+    ctx.strokeStyle = 'rgba(255,120,140,0.5)'; ctx.lineWidth = 1;
+    roundRect(prX - 2, prY - 2, prW + 4, prH + 4, (prH + 4) / 2); ctx.stroke();
+    ctx.restore();
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#fff';
-    ctx.font = '600 13px system-ui,sans-serif';
-    ctx.fillText('BOSS · ' + G.boss.name, G.W / 2, py + 16);
+    ctx.font = '800 ' + (compact ? 9.5 : 11) + 'px ' + FF;
+    ctx.fillStyle = 'rgba(255,225,230,0.95)';
+    ctx.shadowColor = 'rgba(255,80,110,0.8)'; ctx.shadowBlur = 12;
+    ctx.fillText('BOSS · ' + G.boss.name, G.W / 2, prY + prH + (compact ? 9 : 10));
+    ctx.shadowBlur = 0;
   } else {
-    ctx.fillStyle = L.accent;
-    roundRect(px, py, pw * hudProgress(), 8, 4); ctx.fill();
+    hudBar(prX, prY, prW, prH, hudProgress(), L.accent, 'rgba(120,210,255,0.9)', L.accent);
     ctx.textAlign = 'center';
-    ctx.fillStyle = 'rgba(255,255,255,0.65)';
-    ctx.font = '600 13px system-ui,sans-serif';
-    ctx.fillText(hudStageText(L), G.W / 2, py + 16);
+    ctx.font = '700 ' + (compact ? 9 : 10.5) + 'px ' + FF;
+    ctx.fillStyle = 'rgba(215,240,255,0.62)';
+    ctx.fillText(hudStageText(L), G.W / 2, prY + prH + (compact ? 9 : 10));
   }
 
-  const bx = G.W - 62, by = G.H - 62;
-  ctx.globalAlpha = p.bombs > 0 ? 1 : 0.35;
-  ctx.fillStyle = 'rgba(20,40,60,0.85)';
-  ctx.beginPath(); ctx.arc(bx, by, 38, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = '#8fe6ff'; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.arc(bx, by, 38, 0, Math.PI * 2); ctx.stroke();
-  ctx.fillStyle = '#8fe6ff';
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.font = '700 22px system-ui,sans-serif';
-  ctx.fillText(String(p.bombs), bx, by + 1);
-  ctx.globalAlpha = 1;
+  /* ---------- 终极技能环 ---------- */
+  const uR = compact ? 26 : 32;
+  const ux = compact ? 40 : 56, uy = G.H - (compact ? 44 : 56);
+  const ultK = Math.min(1, G.sm.ult / 100);
+  const ready = G.ult >= 100 || G.sm.ult >= 99.5;
 
-  // 终极充能
-  const ux2 = 62, uy2 = G.H - 62, uw2 = 38;
-  const ready2 = G.ult >= 100;
-  ctx.globalAlpha = 0.95;
-  ctx.fillStyle = 'rgba(20,30,50,0.85)';
-  ctx.beginPath(); ctx.arc(ux2, uy2, uw2, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = ready2 ? '#d8f8ff' : 'rgba(140,200,255,0.35)';
-  ctx.lineWidth = ready2 ? 3 : 2;
+  ctx.save();
+  if (ready) drawGlow(ux, uy, uR * 2.3, '#8fe6ff', 0.30 + 0.14 * Math.sin(G.time * 6));
+  // 底盘
+  ctx.fillStyle = 'rgba(8,20,36,0.78)';
+  ctx.beginPath(); ctx.arc(ux, uy, uR, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = 'rgba(130,200,255,0.22)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.arc(ux, uy, uR, 0, Math.PI * 2); ctx.stroke();
+  // 进度弧
+  ctx.strokeStyle = ready ? '#d8f8ff' : 'rgba(130,215,255,0.85)';
+  ctx.lineWidth = ready ? 3.6 : 3;
+  ctx.lineCap = 'round';
   ctx.beginPath();
-  ctx.arc(ux2, uy2, uw2, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, G.ult / 100));
+  ctx.arc(ux, uy, uR - 3.2, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ultK);
   ctx.stroke();
-  ctx.fillStyle = ready2 ? '#eafcff' : 'rgba(180,220,255,0.7)';
-  ctx.font = '700 15px system-ui,sans-serif';
+  // 刻度
+  ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.lineWidth = 1;
+  for (let i = 0; i < 24; i++) {
+    const a = (Math.PI * 2 / 24) * i - Math.PI / 2;
+    const r0 = uR - 8, r1 = uR - (i % 6 === 0 ? 11 : 9.6);
+    ctx.beginPath();
+    ctx.moveTo(ux + Math.cos(a) * r0, uy + Math.sin(a) * r0);
+    ctx.lineTo(ux + Math.cos(a) * r1, uy + Math.sin(a) * r1);
+    ctx.stroke();
+  }
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText(ready2 ? 'E' : Math.round(G.ult) + '', ux2, uy2 + 1);
-  ctx.globalAlpha = 1;
+  ctx.fillStyle = ready ? '#ffffff' : 'rgba(190,228,255,0.82)';
+  ctx.font = '800 ' + (compact ? 12 : 14) + 'px ' + FF;
+  if (ready) { ctx.shadowColor = 'rgba(150,240,255,0.9)'; ctx.shadowBlur = 14; }
+  ctx.fillText(ready ? 'E' : Math.round(G.sm.ult) + '', ux, uy - 1);
+  ctx.shadowBlur = 0;
+  ctx.font = '700 7px ' + FF;
+  ctx.fillStyle = 'rgba(150,200,230,0.55)';
+  ctx.fillText('ULT', ux, uy + (compact ? 11 : 13));
+  ctx.restore();
 
-  ctx.globalAlpha = 0.95;
-  ctx.fillStyle = 'rgba(20,30,50,0.85)';
-  ctx.beginPath(); ctx.arc(G.W - 62, G.H - 150, 24, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = 'rgba(140,200,255,0.45)'; ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.arc(G.W - 62, G.H - 150, 24, 0, Math.PI * 2); ctx.stroke();
-  ctx.fillStyle = '#cfeaff';
-  ctx.font = '700 15px system-ui,sans-serif';
+  /* ---------- 炸弹 ---------- */
+  const bR = compact ? 26 : 32;
+  const bx2 = G.W - (compact ? 40 : 56), by2 = G.H - (compact ? 44 : 56);
+  ctx.save();
+  const boom = p.bombs > 0;
+  if (boom) drawGlow(bx2, by2, bR * 1.9, '#8fe6ff', 0.16);
+  ctx.globalAlpha = boom ? 1 : 0.4;
+  ctx.fillStyle = 'rgba(8,20,36,0.78)';
+  ctx.beginPath(); ctx.arc(bx2, by2, bR, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = 'rgba(143,230,255,0.65)'; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.arc(bx2, by2, bR, 0, Math.PI * 2); ctx.stroke();
+  // 数量点
+  const dots = Math.min(6, p.maxBombs);
+  for (let i = 0; i < dots; i++) {
+    const a = -Math.PI / 2 + (Math.PI * 2 / dots) * i;
+    const rr = bR - 5.5;
+    ctx.fillStyle = i < p.bombs ? 'rgba(143,230,255,0.95)' : 'rgba(255,255,255,0.16)';
+    ctx.beginPath(); ctx.arc(bx2 + Math.cos(a) * rr, by2 + Math.sin(a) * rr, 1.5, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.fillStyle = boom ? '#eafcff' : 'rgba(180,220,240,0.6)';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText(WEAPONS[G.weapon || 0].short, G.W - 62, G.H - 149);
-  ctx.globalAlpha = 1;
+  ctx.font = '800 ' + (compact ? 14 : 17) + 'px ' + FF;
+  ctx.fillText(String(p.bombs), bx2, by2 - 2);
+  ctx.font = '700 7px ' + FF;
+  ctx.fillStyle = 'rgba(143,230,255,0.62)';
+  ctx.fillText('SPACE', bx2, by2 + (compact ? 11 : 13));
+  ctx.restore();
 
+  /* ---------- 武器切换 ---------- */
+  const wY = compact ? (by2 - bR - 25) : (by2 - bR - 29);
+  const wX = G.W - padX - (compact ? 66 : 78);
+  const wW = (compact ? 66 : 78), wH = compact ? 20 : 23;
+  hudPanel(wX, wY, wW, wH, 7);
+  const curW = G.weapon || 0;
+  for (let i = 0; i < 3; i++) {
+    const cw = wW / 3;
+    if (i === curW) {
+      ctx.fillStyle = 'rgba(120,215,255,0.30)';
+      roundRect(wX + i * cw + 1.5, wY + 1.8, cw - 3, wH - 3.6, 5); ctx.fill();
+    }
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = (i === curW ? '800 ' : '600 ') + (compact ? 8 : 9) + 'px ' + FF;
+    ctx.fillStyle = i === curW ? '#eafcff' : 'rgba(170,205,225,0.5)';
+    ctx.fillText(WEAPONS[i] ? WEAPONS[i].short : '-', wX + i * cw + cw / 2, wY + wH / 2 + 0.5);
+  }
+
+  /* ---------- 构筑 / 提示 ---------- */
   if (G.perkCount > 0) {
-    ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-    ctx.fillStyle = 'rgba(200,240,255,0.75)';
-    ctx.font = '600 13px system-ui,sans-serif';
-    ctx.fillText('构筑 ' + buildCount(), 24, G.H - 152);
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.font = '700 ' + (compact ? 9 : 10.5) + 'px ' + FF;
+    ctx.fillStyle = 'rgba(180,230,255,0.62)';
+    ctx.fillText('构筑 ' + buildCount(), compact ? 12 : 20, G.H - (compact ? 96 : 118));
   }
 
   if (G.hintT > 0 && G.level === 0 && G.achT <= 0) {
     ctx.globalAlpha = Math.min(1, G.hintT);
-    ctx.textAlign = 'center';
-    ctx.fillStyle = 'rgba(255,255,255,0.9)';
-    ctx.font = '500 17px "PingFang SC",system-ui,sans-serif';
-    ctx.fillText('拖动屏幕上下闪避 · 自动开火 · 点右下角放大招', G.W / 2, G.H - 130);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '600 ' + (compact ? 11 : 14) + 'px ' + FF;
+    const t1 = compact ? '拖动屏幕上下闪避 · 自动开火' : '拖动或 ↑↓ / W S 闪避 · 自动开火';
+    const t2 = compact ? '右下炸弹 · 左下圆环满后放大招' : '空格炸弹 · E 终极爆发 · Q 换武器';
+    ctx.fillStyle = 'rgba(240,252,255,0.9)';
+    ctx.shadowColor = 'rgba(80,180,255,0.7)'; ctx.shadowBlur = 12;
+    ctx.fillText(t1, G.W / 2, G.H - (compact ? 132 : 150));
+    ctx.fillStyle = 'rgba(190,225,245,0.72)';
+    ctx.shadowBlur = 0;
+    ctx.fillText(t2, G.W / 2, G.H - (compact ? 114 : 130));
     ctx.globalAlpha = 1;
   }
 
@@ -3740,6 +4556,7 @@ function showTitle() {
     <div class="sr-cover-bg"></div>
     <div class="sr-cover-stars"></div>
     <div class="sr-cover-scan"></div>
+    <div class="sr-cover-sweep"></div>
     <div class="sr-cover-inner">
       <div class="sr-kicker">DEEP VOID EXPEDITION</div>
       <div class="sr-logo">星海突袭</div>
@@ -3770,10 +4587,13 @@ function showMenu() {
       <div class="sr-rankbar"><i style="width:${Math.round(rk.prog * 100)}%"></i></div>
       <div class="sr-ranknote">功勋 ${rk.m}${rk.nxt ? ' / ' + rk.nxt.at + ' · 距 ' + rk.nxt.name + ' 还差 ' + rk.left : ' · 已达顶阶'}</div>
     </div>
-    <div class="sr-row"><span>星区进度</span><b>${SAVE.unlocked} / ${LEVELS.length}</b></div>
+    <div class="sr-stat">
+      <div><span>星 区</span><b>${SAVE.unlocked}/${LEVELS.length}</b></div>
+      <div><span>击 杀</span><b>${SAVE.kills}</b></div>
+      <div><span>金 币</span><b>${SAVE.coins}</b></div>
+    </div>
     <div class="sr-row"><span>挑战纪录</span><b>${SAVE.bestWave ? 'W' + SAVE.bestWave : '—'} / ${SAVE.bestRush || 0} 首 / ${SAVE.bestSurv || 0}s</b></div>
-    <div class="sr-row"><span>金币</span><b>${SAVE.coins}</b></div>
-    <button class="sr-btn" data-act="play">开始战役 · 第 ${Math.min(SAVE.unlocked, LEVELS.length)} 区</button>
+    <button class="sr-btn primary" data-act="play">开始战役 · 第 ${Math.min(SAVE.unlocked, LEVELS.length)} 区</button>
     <button class="sr-btn gold" data-act="modes">挑战模式 · 4 种玩法</button>
     <button class="sr-btn board" data-act="board">星际排行榜 · ${ACC.token ? ACC.name : '未登录'}</button>
     <div class="sr-grid2">
@@ -4141,7 +4961,16 @@ function onAction(e) {
   else if (act === 'acct-logout') { Rank.logout(); Rank.boards = null; showAccount(); }
   else if (act === 'acct-sync') {
     Rank.maybeSubmit(true);
-    acctMsg('已上传当前成绩，稍后刷新榜单查看', true);
+    Cloud.push(true).then(() => acctMsg(Cloud.note(), Cloud.state !== 'error'));
+  }
+  else if (act === 'acct-upload') {
+    acctMsg('正在上传本机存档…', true);
+    Cloud.push(true).then((ok) => { showAccount(); acctMsg(Cloud.note(), ok); });
+  }
+  else if (act === 'acct-pull') {
+    acctMsg('正在从云端拉取…', true);
+    Cloud.state = '';
+    Cloud.pull().then(() => { showAccount(); acctMsg(Cloud.note(), Cloud.state !== 'error'); });
   }
   else if (act === 'diff') { showDiff(); }
   else if (act === 'modes') { showModes(); }
@@ -4212,6 +5041,22 @@ function loop(ts) {
     G.bgT += dt * 0.9;
     G.time += dt;
   }
+  // 特效与数值平滑（暂停/结算页也保持动效）
+  for (let i = G.fx.length - 1; i >= 0; i--) {
+    G.fx[i].life -= dt;
+    if (G.fx[i].life <= 0) G.fx.splice(i, 1);
+  }
+  if (G.hurt > 0) G.hurt = Math.max(0, G.hurt - dt * 3.2);
+  const sp = Math.min(1, dt * 9);
+  if (Math.abs(G.score - G.sm.score) > 4000) G.sm.score = G.score;
+  else G.sm.score += (G.score - G.sm.score) * sp;
+  const coinNow = SAVE.coins + G.coinsRun;
+  if (Math.abs(coinNow - G.sm.coins) > 3000) G.sm.coins = coinNow;
+  else G.sm.coins += (coinNow - G.sm.coins) * sp;
+  G.sm.ult += (Math.min(100, G.ult) - G.sm.ult) * Math.min(1, dt * 8);
+  const bhNow = G.boss ? Math.max(0, G.boss.hp / G.boss.maxHp) : 1;
+  G.sm.bossHp += (bhNow - G.sm.bossHp) * Math.min(1, dt * 7);
+  G.sm.combo += (G.combo - G.sm.combo) * sp;
   draw(dt);
   rafId = requestAnimationFrame(loop);
 }
