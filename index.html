@@ -428,7 +428,7 @@ body { position:relative; }
 }
 .sr-tab:hover{color:#cfdbe4}
 .sr-tab.on{color:#fff; border-bottom-color:var(--amb); background:none; box-shadow:none}
-.sr-bd-body{max-height:46vh; overflow-y:auto; margin:2px 0; padding-right:2px; scroll-behavior:smooth}
+.sr-bd-body{max-height:300px; overflow-y:auto; margin:2px 0; padding-right:2px; scroll-behavior:smooth}
 .sr-bd-body::-webkit-scrollbar{width:4px}
 .sr-bd-body::-webkit-scrollbar-thumb{background:#2b3741}
 .sr-bd-row{
@@ -489,6 +489,76 @@ body { position:relative; }
 
 @media (prefers-reduced-motion: reduce){
   .sr-card,.sr-card>*,.sr-cover-inner{animation:none!important}
+}
+
+/* ---------- 舰徽涂装工坊 / 机库社区 ---------- */
+.sr-paintwrap{display:flex; gap:14px; align-items:flex-start; margin:8px 0 2px}
+.sr-paintcv{
+  position:relative; flex:none; width:212px; height:212px; border:1px solid #3a4753;
+  background:#080c11; box-shadow:inset 0 0 0 1px rgba(0,0,0,.7), 0 0 0 3px rgba(255,176,58,.06);
+}
+.sr-paintcv canvas{width:100%; height:100%; display:block; image-rendering:pixelated; touch-action:none; cursor:crosshair}
+.sr-pal{display:grid; grid-template-columns:repeat(4,1fr); gap:6px; flex:1; min-width:0}
+.sr-sw{
+  position:relative; height:30px; padding:0; border:1px solid #313d47; background:#11171d;
+  cursor:pointer; transition:border-color .12s, transform .07s;
+}
+.sr-sw i{position:absolute; inset:3px; display:block}
+.sr-sw:hover{border-color:#5b6f7e}
+.sr-sw:active{transform:translateY(1px)}
+.sr-sw.on{border-color:#ffb03a; box-shadow:0 0 0 1px #ffb03a inset}
+.sr-sw.era i{
+  background:
+    linear-gradient(45deg,transparent 45%,#ef535f 45% 55%,transparent 55%),
+    linear-gradient(-45deg,transparent 45%,#ef535f 45% 55%,transparent 55%);
+  background-color:#0f151b;
+}
+.sr-tools{display:flex; gap:6px; flex-wrap:wrap; margin:8px 0 2px}
+.sr-tools button{flex:1; min-width:64px}
+.sr-paintside{flex:1; min-width:0}
+.sr-tools .sr-btn{white-space:nowrap; padding:8px 12px}
+.sr-acct-msg:empty{display:none}
+.sr-paintbar{display:flex; align-items:center; gap:8px; font-size:10px; color:#7d8c99; margin-top:8px}
+.sr-paintbar b{color:#ffb03a; font-family:ui-monospace,Menlo,monospace; font-size:10.5px}
+
+.sr-gal{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:9px 0 4px}
+.sr-gal-item{background:#0f151b; border:1px solid #232d35; border-left:3px solid #2b3640; padding:7px}
+.sr-gal-item.mine{border-left-color:var(--ok); background:#0e1a18}
+.sr-gal-pic{
+  height:74px; display:flex; align-items:center; justify-content:center;
+  background:#070b0f; border:1px solid #1b242c; cursor:pointer;
+}
+.sr-gal-pic img{width:62px; height:62px; image-rendering:pixelated; pointer-events:none}
+.sr-gal-pic.empty{color:#4e5b66; font-size:9px; letter-spacing:.2em}
+.sr-gal-meta{display:flex; justify-content:space-between; align-items:center; gap:6px; margin-top:6px}
+.sr-gal-nm{font-size:11px; color:#dbe5ec; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.sr-gal-lk{
+  flex:none; padding:2px 7px; border:1px solid #33404a; background:#131b22; color:#8ea0ad;
+  font-size:10px; font-family:inherit; cursor:pointer; border-radius:1px;
+}
+.sr-gal-lk:hover{border-color:#ffb03a; color:#ffc978}
+.sr-gal-lk.on{border-color:#e8556a; color:#ff9aa6; background:#201014}
+.sr-gal-empty{padding:26px 10px; text-align:center; font-size:11px; color:#62717d; line-height:1.9}
+.sr-gal-note{font-size:9.5px; color:#6d7d89; line-height:1.7; margin-top:6px; padding-left:8px; border-left:2px solid #1f2a32}
+
+/* 榜单行舰徽 */
+.sr-bd-row{gap:7px; padding:2px 2px; font-size:11.5px; line-height:1.3}
+.sr-bd-ship{width:15px; height:15px; flex:none; image-rendering:pixelated}
+.sr-bd-ship.none{
+  width:15px; height:15px; border:1px solid #26313a; background:#0d1319;
+}
+.sr-bd-row .sr-bd-nm{display:flex; align-items:center; gap:6px; min-width:0}
+
+@media (max-width:520px){
+  .sr-paintwrap{flex-direction:column; gap:10px}
+  .sr-paintcv{width:min(100%,320px); margin:0 auto; height:auto; aspect-ratio:1/1}
+  .sr-tools{display:grid; grid-template-columns:1fr 1fr; gap:6px}
+  .sr-tools .sr-btn{flex:none; padding:8px 10px}
+  .sr-bd-body{max-height:240px}
+  .sr-paintside{width:100%; flex:none}
+  .sr-pal{grid-template-columns:repeat(8,1fr); width:100%; flex:none}
+  .sr-sw{height:auto; aspect-ratio:1/1}
+  .sr-gal{grid-template-columns:repeat(2,1fr)}
 }
 
 html,body{margin:0;height:100%;overflow:hidden;background:#04060e}
@@ -910,7 +980,8 @@ const defaultSave = () => ({
   finished: false,
   sound: true,
   vibrate: true,
-  vibePower: 0
+  vibePower: 0,
+  paint: ''
 });
 
 let SAVE = defaultSave();
@@ -1096,7 +1167,8 @@ const Rank = {
       merit: SAVE.rankMerit || 0,
       tier: SAVE.rankTier || 0,
       bestScore: SAVE.bestScore || 0,
-      clears: SAVE.cleared.filter(Boolean).length
+      clears: SAVE.cleared.filter(Boolean).length,
+      ship: SAVE.paint || ''
     };
   },
   async call(path, data) {
@@ -1168,6 +1240,337 @@ const Rank = {
   }
 };
 
+
+/* ---------------- 舰徽涂装（16×16 像素，自己画飞船） ---------------- */
+const PAINT_N = 16;
+const PAINT_LEN = PAINT_N * PAINT_N;
+const PAINT_COLORS = ['', '#ffffff', '#c9d3dc', '#6b7b8a', '#2a3540', '#ffb03a',
+  '#ef8f18', '#e8556a', '#b03a52', '#59e0c0', '#2fd6a8', '#5aa9ff', '#2f6bd6',
+  '#b98cff', '#ffe680', '#0a1015'];
+const PAINT_DEFAULT = '000000011000000000000001100000000000001aa10000000000001aa10000000000055aa55000000000055aa5500000000055555555000000005555555500000006666556666000000666655666600000b6666556666b000b666665566666b00000055555500000000000000000000000000007700000000000000770000000';
+const paintCache = new Map();
+
+function paintDecode(str) {
+  const out = new Array(PAINT_LEN).fill(0);
+  if (!str) return out;
+  for (let i = 0; i < PAINT_LEN; i++) {
+    const v = parseInt(str[i] || '0', 16);
+    out[i] = Number.isFinite(v) ? v : 0;
+  }
+  return out;
+}
+
+function paintEncode(buf) {
+  let out = '';
+  for (let i = 0; i < PAINT_LEN; i++) out += (buf[i] || 0).toString(16);
+  return out;
+}
+
+// 把涂装串画成小图（带缓存），排行榜与社区都用它
+function paintURL(ship) {
+  if (!ship || String(ship).length < PAINT_LEN) return '';
+  const key = String(ship).slice(0, PAINT_LEN);
+  const hit = paintCache.get(key);
+  if (hit) return hit;
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = PAINT_N;
+  const c2 = cv.getContext('2d');
+  const buf = paintDecode(key);
+  for (let i = 0; i < PAINT_LEN; i++) {
+    const v = buf[i];
+    if (!v) continue;
+    c2.fillStyle = PAINT_COLORS[v] || '#ffffff';
+    c2.fillRect(i % PAINT_N, Math.floor(i / PAINT_N), 1, 1);
+  }
+  const url = cv.toDataURL('image/png');
+  paintCache.set(key, url);
+  if (paintCache.size > 160) paintCache.delete(paintCache.keys().next().value);
+  return url;
+}
+
+const Paint = {
+  buf: new Array(PAINT_LEN).fill(0),
+  color: 5,
+  mirror: true,
+  eraser: false,
+  undoStack: [],
+  render: null,
+  load() {
+    this.buf = paintDecode(SAVE.paint || PAINT_DEFAULT);
+    this.undoStack = [];
+  },
+  encode() { return paintEncode(this.buf); },
+  pushUndo() {
+    this.undoStack.push(this.buf.slice());
+    if (this.undoStack.length > 40) this.undoStack.shift();
+  },
+  undo() {
+    const prev = this.undoStack.pop();
+    if (prev) this.buf = prev;
+  },
+  set(x, y, v) {
+    if (x < 0 || y < 0 || x >= PAINT_N || y >= PAINT_N) return;
+    this.buf[y * PAINT_N + x] = v;
+  },
+  setBoth(x, y, v) {
+    this.set(x, y, v);
+    if (this.mirror) this.set(PAINT_N - 1 - x, y, v);
+  },
+  count() { return this.buf.filter(Boolean).length; }
+};
+
+const Gallery = {
+  items: null,
+  err: '',
+  loading: false,
+  at: 0,
+  async load() {
+    if (this.loading) return false;
+    this.loading = true;
+    try {
+      const js = await Rank.call('/api/gallery');
+      this.items = js.items || [];
+      this.at = (js.updated || 0) * 1000;
+      this.err = '';
+      this.loading = false;
+      return true;
+    } catch (e) {
+      this.err = (e && e.message) || '连接失败';
+      this.loading = false;
+      return false;
+    }
+  },
+  publish(on, ship) {
+    return Rank.call('/api/gallery/publish', { on: !!on, ship: ship || '' });
+  },
+  like(name) {
+    return Rank.call('/api/gallery/like', { name: name });
+  }
+};
+
+function paintMsg(text, ok) {
+  const m = document.getElementById('sr-paint-msg');
+  if (!m) return;
+  m.className = 'sr-acct-msg ' + (ok ? 'ok' : 'bad');
+  m.textContent = text;
+}
+
+function syncPaintPal() {
+  const pal = document.getElementById('sr-pal');
+  if (!pal) return;
+  pal.querySelectorAll('.sr-sw').forEach((b) => {
+    const v = Number(b.dataset.v);
+    b.classList.toggle('on', Paint.eraser ? b.dataset.v === '0' : (Number.isFinite(v) && v === Paint.color && v !== 0));
+  });
+  const info = document.getElementById('sr-paint-count');
+  if (info) info.textContent = Paint.count() + ' 格';
+}
+
+function bindPaintCanvas() {
+  const cv = document.getElementById('sr-paint');
+  if (!cv) return;
+  const c2 = cv.getContext('2d');
+  const px = cv.width / PAINT_N;
+  const render = () => {
+    c2.fillStyle = '#080c11';
+    c2.fillRect(0, 0, cv.width, cv.height);
+    for (let i = 0; i < PAINT_LEN; i++) {
+      const v = Paint.buf[i];
+      if (!v) continue;
+      c2.fillStyle = PAINT_COLORS[v] || '#ffffff';
+      c2.fillRect((i % PAINT_N) * px, Math.floor(i / PAINT_N) * px, px, px);
+    }
+    c2.strokeStyle = 'rgba(255,255,255,0.055)';
+    c2.lineWidth = 1;
+    for (let i = 1; i < PAINT_N; i++) {
+      c2.beginPath(); c2.moveTo(i * px + 0.5, 0); c2.lineTo(i * px + 0.5, cv.height); c2.stroke();
+      c2.beginPath(); c2.moveTo(0, i * px + 0.5); c2.lineTo(cv.width, i * px + 0.5); c2.stroke();
+    }
+    if (Paint.mirror) {
+      c2.strokeStyle = 'rgba(255,176,58,0.22)';
+      c2.beginPath(); c2.moveTo(cv.width / 2, 0); c2.lineTo(cv.width / 2, cv.height); c2.stroke();
+    }
+    syncPaintPal();
+  };
+  Paint.render = render;
+  render();
+
+  let down = false;
+  let lastKey = -1;
+  const cellOf = (ev) => {
+    const r = cv.getBoundingClientRect();
+    if (!r.width) return null;
+    const x = Math.floor(((ev.clientX - r.left) / r.width) * PAINT_N);
+    const y = Math.floor(((ev.clientY - r.top) / r.height) * PAINT_N);
+    if (x < 0 || y < 0 || x >= PAINT_N || y >= PAINT_N) return null;
+    return [x, y];
+  };
+  const stamp = (ev) => {
+    const c = cellOf(ev);
+    if (!c) return;
+    const key = c[1] * PAINT_N + c[0];
+    if (key === lastKey) return;
+    lastKey = key;
+    Paint.setBoth(c[0], c[1], Paint.eraser ? 0 : Paint.color);
+    render();
+  };
+  const start = (ev) => {
+    ev.preventDefault();
+    down = true;
+    lastKey = -1;
+    Paint.pushUndo();
+    try { cv.setPointerCapture(ev.pointerId); } catch (e) { /* ignore */ }
+    stamp(ev);
+  };
+  const move = (ev) => {
+    if (!down) return;
+    ev.preventDefault();
+    stamp(ev);
+  };
+  const end = () => { down = false; lastKey = -1; };
+  cv.addEventListener('pointerdown', start);
+  cv.addEventListener('pointermove', move);
+  cv.addEventListener('pointerup', end);
+  cv.addEventListener('pointercancel', end);
+  cv.addEventListener('pointerleave', end);
+}
+
+function showPaint() {
+  Paint.load();
+  const msg = G.paintTip || '';
+  G.paintTip = '';
+  const swatches = PAINT_COLORS.map((c, i) => {
+    if (i === 0) return '<button class="sr-sw era" data-act="paint-eraser" data-v="0" title="橡皮"><i></i></button>';
+    return '<button class="sr-sw" data-act="paint-color" data-v="' + i + '" title="色 ' + i + '"><i style="background:' + c + '"></i></button>';
+  }).join('');
+  showScreen('paint', `
+  <div class="sr-screen tall"><div class="sr-card sr-menu">
+    <div class="sr-title">涂装工坊</div>
+    <div class="sr-sub">HULL PAINT · 16×16 像素 · 自己画你的飞船</div>
+    <div class="sr-paintwrap">
+      <div class="sr-paintcv"><canvas id="sr-paint" width="256" height="256"></canvas></div>
+      <div class="sr-paintside">
+        <div class="sr-pal" id="sr-pal">${swatches}</div>
+        <div class="sr-tools">
+          <button class="sr-btn ghost" data-act="paint-mirror">镜像 ${Paint.mirror ? '开' : '关'}</button>
+          <button class="sr-btn ghost" data-act="paint-undo">撤销</button>
+          <button class="sr-btn ghost" data-act="paint-clear">清空</button>
+          <button class="sr-btn ghost" data-act="paint-reset">默认船</button>
+        </div>
+        <div class="sr-paintbar">已画 <b id="sr-paint-count">${Paint.count()} 格</b> · 左右镜像 ${Paint.mirror ? '已开' : '关'}</div>
+      </div>
+    </div>
+    <button class="sr-btn primary" data-act="paint-save">保存涂装</button>
+    <button class="sr-btn ghost" data-act="paint-publish">发布到机库社区</button>
+    <div class="sr-acct-msg" id="sr-paint-msg">${msg}</div>
+    <button class="sr-btn ghost" data-act="menu">返回母港</button>
+  </div></div>`);
+  bindPaintCanvas();
+  syncPaintPal();
+}
+
+function galCard(it) {
+  const url = paintURL(it.ship);
+  return `<div class="sr-gal-item ${it.mine ? 'mine' : ''}">
+    <div class="sr-gal-pic ${url ? '' : 'empty'}" data-act="gal-use" data-name="${it.name}">
+      ${url ? '<img src="' + url + '" alt="">' : '空'}
+    </div>
+    <div class="sr-gal-meta">
+      <span class="sr-gal-nm">${it.name}${it.mine ? ' · 我' : ''}</span>
+      <button class="sr-gal-lk ${it.liked ? 'on' : ''}" data-act="gal-like" data-name="${it.name}">♥ ${it.likes}</button>
+    </div>
+  </div>`;
+}
+
+function showCommons() {
+  const list = Gallery.items;
+  let body;
+  if (!list) {
+    body = `<div class="sr-gal-empty">${Gallery.err ? '连不上社区：' + Gallery.err : '正在连接机库社区…'}</div>`;
+    if (!Gallery.loading && !Gallery.at) {
+      Gallery.load().then((ok) => { if (G.screen === 'commons') showCommons(); });
+    }
+  } else if (!list.length) {
+    body = '<div class="sr-gal-empty">还没有人发布飞船。<br>画一艘，点「发布到机库社区」就是第一个。</div>';
+  } else {
+    body = '<div class="sr-gal">' + list.map(galCard).join('') + '</div>';
+  }
+  const mine = SAVE.paint ? paintURL(SAVE.paint) : '';
+  const myCells = SAVE.paint ? paintDecode(SAVE.paint).filter(Boolean).length : 0;
+  showScreen('commons', `
+  <div class="sr-screen tall"><div class="sr-card sr-menu">
+    <div class="sr-title">机库社区</div>
+    <div class="sr-sub">HANGAR COMMONS · 别人的飞船</div>
+    <div class="sr-row"><span>我的涂装</span><b>${mine ? '已画 · ' + myCells + ' 格' : '还没画'}</b></div>
+    <div class="sr-paintbar" style="margin:6px 0 2px">
+      ${mine ? '<img src="' + mine + '" alt="" style="width:26px;height:26px;image-rendering:pixelated;border:1px solid #26313a">' : ''}
+      <span>点别人的飞船可载入工坊，改完保存就是你的</span>
+    </div>
+    <div class="sr-tools">
+      <button class="sr-btn ghost" data-act="commons-refresh">刷新</button>
+      <button class="sr-btn ghost" data-act="paint">去画我的船</button>
+    </div>
+    ${body}
+    <div class="sr-gal-note">${ACC.token
+      ? '登录中：' + ACC.name + ' · 点赞与发布都记在这台账号上'
+      : '未登录也能逛；要点赞或发布，先到排行榜页登录账号'}</div>
+    <button class="sr-btn ghost" data-act="menu">返回母港</button>
+  </div></div>`);
+}
+
+function savePaint() {
+  SAVE.paint = Paint.encode();
+  persist();
+  Cloud.schedule();
+  Rank.maybeSubmit(true);
+  paintMsg('已保存 · 排行榜与社区都用这艘船', true);
+  Sfx.coin();
+  Vibe.tap();
+}
+
+function publishPaint() {
+  if (!ACC.token) {
+    paintMsg('先在排行榜页登录账号，才能发布', false);
+    return;
+  }
+  const ship = Paint.encode();
+  SAVE.paint = ship;
+  persist();
+  paintMsg('正在发布…', true);
+  Gallery.publish(true, ship).then(() => {
+    Gallery.items = null;
+    Gallery.at = 0;
+    Rank.maybeSubmit(true);
+    paintMsg('已发布到机库社区', true);
+    Sfx.coin();
+    Vibe.tap();
+  }).catch((e) => paintMsg('发布失败：' + ((e && e.message) || '网络不通'), false));
+}
+
+function loadFromGallery(name) {
+  const it = (Gallery.items || []).find((x) => x.name === name);
+  if (!it || !it.ship) return;
+  Paint.buf = paintDecode(it.ship);
+  Paint.undoStack = [];
+  G.paintTip = '已载入「' + name + '」的飞船，改完点保存就是你的';
+  showPaint();
+}
+
+function likeGallery(name) {
+  if (!ACC.token) { showCommons(); return; }
+  Gallery.like(name).then((js) => {
+    const it = (Gallery.items || []).find((x) => x.name === name);
+    if (it) { it.likes = js.likes; it.liked = js.liked; }
+    const btn = document.querySelector('.sr-gal-lk[data-name="' + name + '"]');
+    if (btn && it) {
+      btn.textContent = '♥ ' + it.likes;
+      btn.classList.toggle('on', !!it.liked);
+    }
+    Sfx.coin();
+    Vibe.tap();
+  }).catch(() => { /* 离线忽略 */ });
+}
+
 function boardValue(k, e) {
   if (k === 'wealth') return '◈ ' + e.coins;
   if (k === 'kills') return e.kills + ' 击破';
@@ -1201,7 +1604,7 @@ function boardRows() {
   return list.map((e) => `
     <div class="sr-bd-row ${e.me ? 'me' : ''} ${e.rank <= 3 ? 'top' + e.rank : ''}">
       <span class="sr-bd-rk">${e.rank}</span>
-      <span class="sr-bd-nm">${e.name}${e.me ? '<i>我</i>' : ''}</span>
+      <span class="sr-bd-nm">${e.ship ? '<img class="sr-bd-ship" src="' + paintURL(e.ship) + '" alt="">' : '<span class="sr-bd-ship none"></span>'}${e.name}${e.me ? '<i>我</i>' : ''}</span>
       <span class="sr-bd-vl">${boardValue(k, e)}</span>
     </div>`).join('');
 }
@@ -4562,7 +4965,7 @@ function showTitle() {
       <div class="sr-logo-sub">S T A R &nbsp; R U S H</div>
       <div class="sr-cover-meta">四大章节 · 二十星区 · 十一种首领舰体</div>
       <button class="sr-btn primary sr-cover-go" data-act="title-go">进 入 母 港</button>
-      <div class="sr-cover-foot">拖动或 ↑↓ 闪避，自动开火 · 空格炸弹 · E 终极 · Q 换武器<br><span>v1.8.0 · 深渊远征</span></div>
+      <div class="sr-cover-foot">拖动或 ↑↓ 闪避，自动开火 · 空格炸弹 · E 终极 · Q 换武器<br><span>v1.9.0 · 深渊远征 · 涂装与机库社区</span></div>
     </div>
   </div>`);
 }
@@ -4600,6 +5003,8 @@ function showMenu() {
       <button class="sr-btn ghost" data-act="map">星图 · ${clearedN}/${LEVELS.length}</button>
       <button class="sr-btn ghost" data-act="ships">出击 · ${sh.name}</button>
       <button class="sr-btn ghost" data-act="shop">机库 · ◈${SAVE.coins}</button>
+      <button class="sr-btn ghost" data-act="paint">涂装 · ${SAVE.paint ? '自绘' : '未画'}</button>
+      <button class="sr-btn ghost" data-act="commons">社区 · 逛机库</button>
       <button class="sr-btn ghost" data-act="ach">成就 · ${Object.keys(SAVE.ach).length}/${ACH.length}</button>
       <button class="sr-btn ghost" data-act="settings">设置 · 音效 / 震动</button>
     </div>
@@ -4995,6 +5400,29 @@ function onAction(e) {
     Cloud.state = '';
     Cloud.pull().then(() => { showAccount(); acctMsg(Cloud.note(), Cloud.state !== 'error'); });
   }
+  else if (act === 'paint') { showPaint(); }
+  else if (act === 'commons') { showCommons(); }
+  else if (act === 'paint-color') {
+    Paint.eraser = false;
+    Paint.color = Math.max(1, Math.min(15, Number(btn.dataset.v) || 1));
+    syncPaintPal();
+  }
+  else if (act === 'paint-eraser') { Paint.eraser = true; syncPaintPal(); }
+  else if (act === 'paint-mirror') {
+    Paint.mirror = !Paint.mirror;
+    btn.textContent = '镜像 ' + (Paint.mirror ? '开' : '关');
+    const bar = document.querySelector('.sr-paintbar');
+    if (bar) bar.innerHTML = '已画 <b id="sr-paint-count">' + Paint.count() + ' 格</b> · 左右镜像 ' + (Paint.mirror ? '已开' : '关');
+    if (Paint.render) Paint.render();
+  }
+  else if (act === 'paint-undo') { Paint.undo(); if (Paint.render) Paint.render(); }
+  else if (act === 'paint-clear') { Paint.pushUndo(); Paint.buf.fill(0); if (Paint.render) Paint.render(); }
+  else if (act === 'paint-reset') { Paint.pushUndo(); Paint.buf = paintDecode(PAINT_DEFAULT); if (Paint.render) Paint.render(); }
+  else if (act === 'paint-save') { savePaint(); }
+  else if (act === 'paint-publish') { publishPaint(); }
+  else if (act === 'commons-refresh') { Gallery.items = null; Gallery.at = 0; showCommons(); }
+  else if (act === 'gal-use') { loadFromGallery(btn.dataset.name); }
+  else if (act === 'gal-like') { likeGallery(btn.dataset.name); }
   else if (act === 'diff') { showDiff(); }
   else if (act === 'modes') { showModes(); }
   else if (act === 'ships') { showShips(); }
@@ -5164,7 +5592,7 @@ function mount(root) {
   // 调试入口：?debug=1 时暴露内部状态，便于自动化验收
   try {
     if (location.search.indexOf('debug=1') >= 0) {
-      window.__SR = { G, SAVE, Vibe, startLevel, startEndless, showShop, showMap, showMenu, showPerk, showAch, showDiff, showModes, showShips, fireUlt, cycleWeapon, startBossRush, startSurvival, startRun, applyPerk, addXp, addMerit, rankInfo, damagePlayer, gameOver, levelClear, PERKS, DIFFS, LEVELS, CHAPTERS, fps, Music, Rank, ACC, showBoard, showAccount };
+      window.__SR = { G, SAVE, Vibe, startLevel, startEndless, showShop, showMap, showMenu, showPerk, showAch, showDiff, showModes, showShips, fireUlt, cycleWeapon, startBossRush, startSurvival, startRun, applyPerk, addXp, addMerit, rankInfo, damagePlayer, gameOver, levelClear, PERKS, DIFFS, LEVELS, CHAPTERS, fps, Music, Rank, ACC, showBoard, showAccount, Paint, Gallery, showPaint, showCommons, paintURL };
     }
   } catch (e) { /* ignore */ }
 }
