@@ -14,12 +14,11 @@ jobs:
       - uses: actions/checkout@v4
       - name: fetch build
         run: |
-          echo "build: v1.9.1 painted hull in battle"
-          curl -fsSL -o index.html "https://aka.doubaocdn.com/s/USbaCVV02H"
+          echo "build: v1.10.0 battle polish"
+          curl -fsSL -o index.html "https://aka.doubaocdn.com/s/tG7UqLuZbi"
           wc -c index.html
-          grep -c "v1.9.1" index.html || true
+          grep -c "v1.10.0" index.html || true
           grep -c "paintShipSprite" index.html || true
-          grep -c "涂装工坊" index.html || true
       - name: commit
         run: |
           git config user.name "CHOU201033"
