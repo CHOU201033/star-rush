@@ -794,6 +794,7 @@ function cycleWeapon() {
   G.toast = '武器 · ' + WEAPONS[G.weapon].name;
   G.toastT = 1.2;
   Sfx.coin();
+  Vibe.tap();
 }
 
 /* ---------------- 局内构筑 ---------------- */
@@ -925,6 +926,7 @@ function addMerit(n) {
     SAVE.coins += bonus; SAVE.coinsEver += bonus;
     G.rankUp = { name: RANKS[t].name, t: 3.0, bonus };
     Sfx.clear();
+    Vibe.levelup();
     persist();
   }
 }
@@ -957,7 +959,9 @@ const defaultSave = () => ({
   rankMerit: 0,
   rankTier: 0,
   finished: false,
-  sound: true
+  sound: true,
+  vibrate: true,
+  vibePower: 0
 });
 
 let SAVE = defaultSave();
@@ -1398,6 +1402,48 @@ const Sfx = {
   fail() { [392, 330, 262].forEach((f, i) => setTimeout(() => this.tone(f, 0.22, 'sawtooth', 0.28), i * 140)); }
 };
 
+/* ---------------- 震动反馈（Vibration API） ---------------- */
+const VIBE_OK = (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function');
+
+const Vibe = {
+  times: {},
+  enabled() { return VIBE_OK && SAVE.vibrate !== false; },
+  scale(v) {
+    const k = SAVE.vibePower ? 1.5 : 1;
+    return Math.max(1, Math.round(v * k));
+  },
+  fire(pattern, gap, key) {
+    if (!this.enabled()) return;
+    const now = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+    const k = key || 'any';
+    if (now - (this.times[k] || 0) < (gap || 50)) return;
+    this.times[k] = now;
+    const p = (typeof pattern === 'number')
+      ? this.scale(pattern)
+      : pattern.map((v) => this.scale(v));
+    try { navigator.vibrate(p); } catch (e) { /* 静默 */ }
+  },
+  ui() { this.fire(9, 36, 'ui'); },
+  tap() { this.fire(6, 26, 'tap'); },
+  confirm() { this.fire([14, 30, 14, 30, 22], 0, 'confirm'); },
+  kill(elite) { this.fire(elite ? [18, 28, 26, 18, 40] : 12, 50, elite ? 'killbig' : 'kill'); },
+  hurt() { this.fire([34, 40, 52], 180, 'hurt'); },
+  boom() { this.fire([22, 26, 34], 100, 'boom'); },
+  ult() { this.fire([14, 32, 14, 32, 70], 250, 'ult'); },
+  boss() { this.fire([46, 56, 46, 56, 130], 400, 'boss'); },
+  phase() { this.fire([30, 46, 96], 300, 'phase'); },
+  bossDown() { this.fire([60, 36, 60, 36, 140, 36, 220], 400, 'down'); },
+  win() { this.fire([14, 46, 14, 46, 14, 46, 30], 300, 'win'); },
+  over() { this.fire([80, 64, 200], 300, 'over'); },
+  ready() { this.fire([10, 38, 10, 38, 10], 500, 'ready'); },
+  levelup() { this.fire([12, 38, 12, 38, 26], 400, 'levelup'); },
+  tick() {
+    // 清理挂起的震动（暂停/切页时调用）
+    if (!VIBE_OK) return;
+    try { navigator.vibrate(0); } catch (e) { /* 静默 */ }
+  }
+};
+
 const Music = {
   timer: 0, step: 0, on: false,
   start() {
@@ -1458,8 +1504,13 @@ function resize() {
   if (!canvas) return;
   const w = wrap.clientWidth || window.innerWidth;
   const h = wrap.clientHeight || window.innerHeight;
-  const _w = wrap.clientWidth || window.innerWidth;
-  dpr = Math.min(window.devicePixelRatio || 1, _w < 520 ? 1.5 : 2);
+  // 4399 版会把 800x600 舞台整体缩放显示，像素密度按「视觉宽度」折算，避免手机上白白超采样
+  const rect = wrap.getBoundingClientRect();
+  const visW = rect.width > 0 ? rect.width : w;
+  const shrink = Math.min(1, visW / Math.max(1, w));
+  const raw = (window.devicePixelRatio || 1) * shrink;
+  const cap = visW < 520 ? 1.5 : 2;
+  dpr = Math.max(1, Math.min(cap, raw));
   canvas.width = Math.floor(w * dpr);
   canvas.height = Math.floor(h * dpr);
   canvas.style.width = w + 'px';
@@ -1751,6 +1802,7 @@ function levelClear() {
   G.screen = 'clear';
   addMerit(400);
   Sfx.clear();
+  Vibe.win();
   checkAch();
   if (G.mode === 'campaign' && G.level === LEVELS.length - 1) {
     SAVE.finished = true;
@@ -1783,6 +1835,7 @@ function gameOver() {
   persist();
   G.screen = 'over';
   Sfx.fail();
+  Vibe.over();
   checkAch();
   Rank.maybeSubmit(true);
   showOver();
@@ -2276,7 +2329,7 @@ function addUlt(n) {
   if (G.ult >= 100) return;
   const gain = n * (1 + 0.35 * bLv('ult')) * shipOf().ult;
   G.ult = Math.min(100, G.ult + gain);
-  if (G.ult >= 100) { G.toast = '终极就绪 · 按 E 或点左侧按钮释放'; G.toastT = 2.2; Sfx.clear(); }
+  if (G.ult >= 100) { G.toast = '终极就绪 · 按 E 或点左侧按钮释放'; G.toastT = 2.2; Sfx.clear(); Vibe.ready(); }
 }
 
 function fireUlt() {
@@ -2306,6 +2359,7 @@ function fireUlt() {
   }
   Sfx.bomb();
   Sfx.tone(90, 1.2, 'sawtooth', 0.3, 400);
+  Vibe.ult();
   persist();
   checkAch();
 }
@@ -2591,6 +2645,7 @@ function killEnemy(e) {
   explode(e.x, e.y, LEVELS[G.level].enemy, 12);
   G.shake = Math.min(10, G.shake + 2.5);
   Sfx.boom();
+  if (e.elite) Vibe.kill(true); else if (G.combo % 10 === 0) Vibe.kill(false);
   // 掉落
   const drops = 1 + (Math.random() < 0.55 ? 1 : 0);
   for (let d = 0; d < drops; d++) {
@@ -2623,6 +2678,7 @@ function spawnBoss() {
     setTimeout(() => { G.toast = '应急修复 · 装甲 +1'; G.toastT = 1.6; }, 2400);
   }
   Sfx.tone(90, 0.9, 'sawtooth', 0.4, 200);
+  Vibe.boss();
 }
 
 function updateBoss(dt) {
@@ -2637,8 +2693,10 @@ function updateBoss(dt) {
   b.y += Math.sin(b.t * 0.9) * 46 * dt + (p.y - b.y) * 0.12 * dt;
   b.y = Math.max(90, Math.min(G.H - 90, b.y));
 
+  const prevPhase = b.phase;
   if (b.hp < b.maxHp * 0.25) b.phase = 3;
   else if (b.hp < b.maxHp * 0.5) b.phase = 2;
+  if (b.phase !== prevPhase) { Vibe.phase(); G.toast = '首领暴走 · 第 ' + b.phase + ' 阶段'; G.toastT = 1.4; }
   const fast = b.phase === 3 ? 0.5 : b.phase === 2 ? 0.65 : 1;
 
   // 三阶段：锁定光束
@@ -2778,6 +2836,7 @@ function damagePlayer() {
   sparks(p.x, p.y, '#ff8fa3', 14, 300);
   explode(p.x, p.y, '#ff5c7a', 22);
   Sfx.hurt();
+  Vibe.hurt();
   if (p.lives <= 0) {
     setTimeout(() => { if (G.screen === 'play') gameOver(); }, 260);
   }
@@ -2794,6 +2853,7 @@ function useBomb() {
   ring(p.x, p.y, 4, G.W * 0.5, '#ffffff', 0.4, 2.4);
   flare(p.x, p.y, 160, '#a9ecff', 0.45);
   Sfx.bomb();
+  Vibe.boom();
   G.beams = [];
   // 清弹
   for (let i = G.ebullets.length - 1; i >= 0; i--) {
@@ -2843,6 +2903,7 @@ function damageBoss(dmg, crit) {
     flare(b.x, b.y, b.r * 3.4, '#ffcf85', 0.6);
     sparks(b.x, b.y, '#ffd98a', 30, 420);
     SAVE.bossKills += 1;
+    Vibe.bossDown();
     G.score += 3000;
     for (let i = 0; i < 6; i++) {
       setTimeout(() => {
@@ -4563,7 +4624,7 @@ function showTitle() {
       <div class="sr-logo-sub">S T A R &nbsp; R U S H</div>
       <div class="sr-cover-meta">四大章节 · 二十星区 · 十一种首领舰体</div>
       <button class="sr-btn primary sr-cover-go" data-act="title-go">进 入 母 港</button>
-      <div class="sr-cover-foot">拖动或 ↑↓ 闪避，自动开火 · 空格炸弹 · E 终极 · Q 换武器<br><span>v1.6.1 · 深渊远征</span></div>
+      <div class="sr-cover-foot">拖动或 ↑↓ 闪避，自动开火 · 空格炸弹 · E 终极 · Q 换武器<br><span>v1.7.0 · 深渊远征</span></div>
     </div>
   </div>`);
 }
@@ -4602,9 +4663,29 @@ function showMenu() {
       <button class="sr-btn ghost" data-act="ships">出击 · ${sh.name}</button>
       <button class="sr-btn ghost" data-act="shop">机库 · ◈${SAVE.coins}</button>
       <button class="sr-btn ghost" data-act="ach">成就 · ${Object.keys(SAVE.ach).length}/${ACH.length}</button>
-      <button class="sr-btn ghost" data-act="sound">音效 · ${SAVE.sound ? '开' : '关'}</button>
+      <button class="sr-btn ghost" data-act="settings">设置 · 音效 / 震动</button>
     </div>
     <div class="sr-note">拖动或 ↑↓ / W S 闪避，自动开火；空格炸弹，E 放大招，Q 换武器</div>
+  </div></div>`);
+}
+
+function showSettings() {
+  const vibOn = SAVE.vibrate !== false;
+  const vibTxt = !VIBE_OK ? '设备不支持' : (vibOn ? '开' : '关');
+  const pwTxt = SAVE.vibePower ? '强烈' : '标准';
+  const d = DIFFS[Math.max(0, Math.min(DIFFS.length - 1, SAVE.diff || 0))];
+  showScreen('settings', `
+  <div class="sr-screen tall"><div class="sr-card">
+    <div class="sr-title" style="font-size:26px">设置</div>
+    <div class="sr-sub">SETTINGS · 声音与触感</div>
+    <button class="sr-btn ghost" data-act="sound">音效 · ${SAVE.sound ? '开' : '关'}</button>
+    <button class="sr-btn ghost" data-act="vibrate">震动反馈 · ${vibTxt}</button>
+    <button class="sr-btn ghost" data-act="vibepower">震动强度 · ${pwTxt}</button>
+    <div class="sr-note">${VIBE_OK
+      ? '受击、击毁精英、首领登场与换阶段、炸弹、终极、通关与阵亡都会震动；关机即停，手机上最明显。'
+      : '这台设备的浏览器没开放震动接口（桌面浏览器与 iOS 常见），手机上会自动生效，设置会被记住。'}</div>
+    <button class="sr-btn ghost" data-act="diff">难度 · ${d.name}</button>
+    <button class="sr-btn ghost" data-act="menu">返回母港</button>
   </div></div>`);
 }
 
@@ -4906,7 +4987,7 @@ function showPause() {
 }
 
 function togglePause() {
-  if (G.screen === 'play') showPause();
+  if (G.screen === 'play') { Vibe.tick(); showPause(); }
   else if (G.screen === 'pause') {
     G.screen = 'play';
     hideScreens();
@@ -4920,6 +5001,7 @@ function onAction(e) {
   if (!btn) return;
   const act = btn.dataset.act;
   Sfx.init();
+  Vibe.ui();
   if (act === 'play') {
     const startIdx = Math.min(SAVE.unlocked - 1, LEVELS.length - 1);
     startLevel(startIdx);
@@ -5006,7 +5088,24 @@ function onAction(e) {
     if (G.perkQueue > 0) showPerk();
     else { G.screen = 'play'; hideScreens(); lastTs = 0; }
   }
-  else if (act === 'sound') { SAVE.sound = !SAVE.sound; persist(); showMenu(); }
+  else if (act === 'sound') {
+    SAVE.sound = !SAVE.sound;
+    persist();
+    if (G.screen === 'settings') showSettings(); else showMenu();
+  }
+  else if (act === 'settings') { Sfx.coin(); showSettings(); }
+  else if (act === 'vibrate') {
+    SAVE.vibrate = SAVE.vibrate === false;
+    if (SAVE.vibrate) Vibe.confirm(); else Vibe.tick();
+    persist();
+    showSettings();
+  }
+  else if (act === 'vibepower') {
+    SAVE.vibePower = SAVE.vibePower ? 0 : 1;
+    Vibe.confirm();
+    persist();
+    showSettings();
+  }
   else if (act === 'title-go') { Sfx.clear(); showMenu(); }
   else if (act === 'rank') { Sfx.coin(); showRank(); }
   else if (act === 'endless-go') { startEndless(1); }
@@ -5124,7 +5223,7 @@ function mount(root) {
   // 调试入口：?debug=1 时暴露内部状态，便于自动化验收
   try {
     if (location.search.indexOf('debug=1') >= 0) {
-      window.__SR = { G, SAVE, startLevel, startEndless, showShop, showMap, showMenu, showPerk, showAch, showDiff, showModes, showShips, fireUlt, cycleWeapon, startBossRush, startSurvival, startRun, applyPerk, addXp, addMerit, rankInfo, damagePlayer, gameOver, levelClear, PERKS, DIFFS, LEVELS, CHAPTERS, fps, Music, Rank, ACC, showBoard, showAccount };
+      window.__SR = { G, SAVE, Vibe, startLevel, startEndless, showShop, showMap, showMenu, showPerk, showAch, showDiff, showModes, showShips, fireUlt, cycleWeapon, startBossRush, startSurvival, startRun, applyPerk, addXp, addMerit, rankInfo, damagePlayer, gameOver, levelClear, PERKS, DIFFS, LEVELS, CHAPTERS, fps, Music, Rank, ACC, showBoard, showAccount };
     }
   } catch (e) { /* ignore */ }
 }
