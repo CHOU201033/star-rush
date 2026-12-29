@@ -36,6 +36,7 @@ body { position:relative; }
 /* ---------- 底：暗罩 + 工程网格 ---------- */
 .sr-screen{
   position:absolute; inset:0; padding:20px; box-sizing:border-box;
+  animation:srScreenIn .2s ease-out both;
   display:flex; flex-direction:column; align-items:center; justify-content:flex-start;
   background:
     linear-gradient(180deg, rgba(6,9,12,.62) 0%, rgba(6,9,12,.88) 68%, rgba(5,8,10,.95) 100%),
@@ -71,18 +72,18 @@ body { position:relative; }
     linear-gradient(var(--amb),var(--amb)) right bottom/1px 13px no-repeat;
 }
 .sr-card > *{animation:srRise .28s ease-out both}
-.sr-card > *:nth-child(1){animation-delay:.02s}
-.sr-card > *:nth-child(2){animation-delay:.045s}
-.sr-card > *:nth-child(3){animation-delay:.07s}
-.sr-card > *:nth-child(4){animation-delay:.095s}
-.sr-card > *:nth-child(5){animation-delay:.12s}
-.sr-card > *:nth-child(6){animation-delay:.145s}
-.sr-card > *:nth-child(7){animation-delay:.17s}
-.sr-card > *:nth-child(8){animation-delay:.195s}
-.sr-card > *:nth-child(9){animation-delay:.22s}
-.sr-card > *:nth-child(10){animation-delay:.245s}
-.sr-card > *:nth-child(11){animation-delay:.27s}
-.sr-card > *:nth-child(n+12){animation-delay:.29s}
+.sr-card > *:nth-child(1){animation-delay:0.020s}
+.sr-card > *:nth-child(2){animation-delay:0.035s}
+.sr-card > *:nth-child(3){animation-delay:0.050s}
+.sr-card > *:nth-child(4){animation-delay:0.065s}
+.sr-card > *:nth-child(5){animation-delay:0.080s}
+.sr-card > *:nth-child(6){animation-delay:0.095s}
+.sr-card > *:nth-child(7){animation-delay:0.110s}
+.sr-card > *:nth-child(8){animation-delay:0.125s}
+.sr-card > *:nth-child(9){animation-delay:0.140s}
+.sr-card > *:nth-child(10){animation-delay:0.155s}
+.sr-card > *:nth-child(11){animation-delay:0.170s}
+.sr-card > *:nth-child(n+12){animation-delay:0.185s}
 
 /* ---------- 标题：左对齐 + 竖条 + 紧凑字距 ---------- */
 .sr-title{
@@ -560,6 +561,8 @@ body { position:relative; }
   .sr-sw{height:auto; aspect-ratio:1/1}
   .sr-gal{grid-template-columns:repeat(2,1fr)}
 }
+
+@keyframes srScreenIn{from{opacity:0; transform:translateY(6px) scale(.995)} to{opacity:1; transform:none}}
 
 html,body{margin:0;height:100%;overflow:hidden;background:#04060e}
 #app{position:fixed;inset:0}
@@ -2293,6 +2296,7 @@ function update(dt) {
   if (ky !== 0) p.targetY += ky * 620 * dt;
   p.targetY = Math.max(70, Math.min(G.H - 40, p.targetY));
   const dy = p.targetY - p.y;
+  p.velY = dy;
   p.y += dy * Math.min(1, dt * 14);
   p.tilt += ((dy * 0.004) - p.tilt) * Math.min(1, dt * 8);
   p.y = Math.max(34, Math.min(G.H - 24, p.y));
@@ -2651,6 +2655,10 @@ function firePlayer() {
       dmg, pierce, r: 4, life: 0, t: 0, crit: isCrit
     });
   });
+  if (!G.muzzleT || G.time - G.muzzleT > 0.055) {
+    G.muzzleT = G.time;
+    flare(p.x + 18, p.y, 15, '#c9f4ff', 0.12);
+  }
   Sfx.shoot();
 }
 
@@ -2928,6 +2936,7 @@ function updateEnemy(e, dt, idx) {
     if (e.shootT <= 0 && e.x < G.W - 20) enemyFire(e);
   }
 
+  if (e.white > 0) e.white -= dt;
   if (e.x < -60) G.enemies.splice(idx, 1);
 }
 
@@ -2973,6 +2982,7 @@ function hurtEnemy(e, dmg, crit) {
     killEnemy(e);
     return true;
   }
+  e.white = 0.13;
   for (let i = 0; i < 3; i++) parts(e.x, e.y, '#ffffff', 0.6);
   return false;
 }
@@ -3309,6 +3319,7 @@ function sparks(x, y, color, n, spd, dir) {
 
 /* ---------------- 粒子 ---------------- */
 function parts(x, y, color, size) {
+  if (G.parts.length > 460) return;
   G.parts.push({
     x, y,
     vx: (Math.random() - 0.5) * 160,
@@ -3320,6 +3331,7 @@ function parts(x, y, color, size) {
 function explode(x, y, color, n) {
   ring(x, y, 3, 14 + n * 1.6, color, 0.4, 2.4);
   flare(x, y, 18 + n * 1.5, color, 0.26);
+  if (G.parts.length > 420) n = Math.max(0, 460 - G.parts.length);
   for (let i = 0; i < n; i++) {
     const a = Math.random() * Math.PI * 2;
     const sp = 60 + Math.random() * 320;
@@ -3374,7 +3386,7 @@ function initBackdrop() {
   }
 }
 
-const BackCache = { neb: new Map(), planet: null, vig: null };
+const BackCache = { neb: new Map(), planet: null, vig: null, red: null, scan: null };
 function nebSprite(color) {
   let c = BackCache.neb.get(color);
   if (c) return c;
@@ -3570,6 +3582,50 @@ function draw(t) {
     BackCache.vig = c;
   }
   ctx.drawImage(BackCache.vig, -G.offsetX, 0, fullW, G.H);
+
+  // 战斗画面后处理：细扫描线 + 受击红边 + 低血肉搏感
+  const inBattle = G.screen === 'play' || G.screen === 'pause' || G.screen === 'over' || G.screen === 'clear';
+  if (inBattle) {
+    if (!BackCache.scan) {
+      const c = document.createElement('canvas');
+      c.width = 2; c.height = 4;
+      const c2 = c.getContext('2d');
+      c2.fillStyle = 'rgba(255,255,255,0.024)';
+      c2.fillRect(0, 0, 2, 1);
+      BackCache.scan = ctx.createPattern(c, 'repeat');
+    }
+    if (BackCache.scan) {
+      ctx.save();
+      const drift = (G.time * 26) % 4;
+      ctx.translate(-G.offsetX, drift - 4);
+      ctx.fillStyle = BackCache.scan;
+      ctx.fillRect(0, 0, fullW, G.H + 8);
+      ctx.restore();
+    }
+    if (!BackCache.red) {
+      const c = document.createElement('canvas');
+      c.width = c.height = 256;
+      const c2 = c.getContext('2d');
+      const g2 = c2.createRadialGradient(128, 128, 58, 128, 128, 130);
+      g2.addColorStop(0, 'rgba(210,40,70,0)');
+      g2.addColorStop(0.74, 'rgba(210,40,70,0.26)');
+      g2.addColorStop(1, 'rgba(235,30,70,0.95)');
+      c2.fillStyle = g2;
+      c2.fillRect(0, 0, 256, 256);
+      BackCache.red = c;
+    }
+    const pv = G.player;
+    const lowHp = pv && pv.lives > 0 && pv.lives <= 1 ? (0.10 + 0.09 * Math.sin(G.time * 5.4)) : 0;
+    const hurtA = Math.min(0.5, (G.hurt > 0 ? G.hurt * 0.9 : 0));
+    const redA = Math.max(lowHp, hurtA);
+    if (redA > 0.01 && BackCache.red) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = redA;
+      ctx.drawImage(BackCache.red, -G.offsetX, 0, fullW, G.H);
+      ctx.restore();
+    }
+  }
 
   // 玩法区域平移到居中
   ctx.save();
@@ -3997,7 +4053,7 @@ function drawPaintShip(sp, L) {
   ctx.drawImage(sp.cv, -w / 2, -w / 2, w, w);
   ctx.shadowBlur = 0;
   if (G.hurt > 0.05) {
-    ctx.globalAlpha = Math.min(0.85, G.hurt * 1.7);
+    ctx.globalAlpha = Math.min(0.5, G.hurt * G.hurt * 1.6);
     ctx.globalCompositeOperation = 'lighter';
     ctx.drawImage(sp.white, -w / 2, -w / 2, w, w);
   }
@@ -4008,8 +4064,10 @@ function drawPlayer(p, L) {
   ctx.save();
   ctx.translate(p.x, p.y);
   ctx.rotate(p.tilt);
+  const spriteNow = paintShipSprite();
+  if (spriteNow) ctx.translate(0, Math.sin(G.time * 2.4) * 1.5);
   // 引擎光晕 + 双层尾焰
-  const sprite = paintShipSprite();
+  const sprite = spriteNow;
   const tail = sprite ? -16.5 : -11;
   const pulse = 0.5 + 0.5 * Math.sin(p.engine * 26);
   const fl = 20 + pulse * 9;
@@ -4038,6 +4096,18 @@ function drawPlayer(p, L) {
   ctx.quadraticCurveTo(-16 - fl * 0.55 + (tail + 11), -1, -12 - fl * 0.62 + (tail + 11), 0);
   ctx.quadraticCurveTo(-16 - fl * 0.55 + (tail + 11), 1, tail, 2.1);
   ctx.closePath(); ctx.fill();
+  if (sprite) {
+    // 尾喷口亮点：让像素船也有“引擎在烧”的细节
+    for (let k = 0; k < 2; k++) {
+      const oy = k ? 3.6 : -3.6;
+      ctx.globalAlpha = 0.4 + pulse * 0.5;
+      ctx.fillStyle = '#e8fbff';
+      ctx.beginPath();
+      ctx.arc(tail - 1.2, oy, 1.5 + pulse * 1.1, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
   ctx.restore();
 
   if (p.wings > 0) {
@@ -4058,6 +4128,20 @@ function drawPlayer(p, L) {
 
   // 机身
   if (sprite) {
+    const vy = p.velY || 0;
+    const tr = Math.min(1, Math.abs(vy) / 32);
+    if (tr > 0.12) {
+      const dir = vy > 0 ? -1 : 1;
+      ctx.save();
+      ctx.rotate(Math.PI / 2);
+      ctx.imageSmoothingEnabled = false;
+      const w0 = PAINT_N * 3;
+      for (let k = 1; k <= 2; k++) {
+        ctx.globalAlpha = 0.16 * tr / k;
+        ctx.drawImage(sprite.cv, -w0 / 2, -w0 / 2 + dir * k * 7 * tr, w0, w0);
+      }
+      ctx.restore();
+    }
     drawPaintShip(sprite, L);
   } else {
   ctx.shadowColor = L.accent; ctx.shadowBlur = 16;
@@ -4233,6 +4317,14 @@ function drawEnemy(e, L) {
     ctx.fillRect(-16, -e.r - 10, 32, 4);
     ctx.fillStyle = '#ff6b8a';
     ctx.fillRect(-16, -e.r - 10, 32 * (e.hp / e.maxHp), 4);
+  }
+  if (e.white > 0) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = Math.min(0.72, e.white * 5.4);
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(0, 0, e.r * 0.92, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
   }
   ctx.restore();
 }
@@ -5021,7 +5113,7 @@ function showTitle() {
       <div class="sr-logo-sub">S T A R &nbsp; R U S H</div>
       <div class="sr-cover-meta">四大章节 · 二十星区 · 十一种首领舰体</div>
       <button class="sr-btn primary sr-cover-go" data-act="title-go">进 入 母 港</button>
-      <div class="sr-cover-foot">拖动或 ↑↓ 闪避，自动开火 · 空格炸弹 · E 终极 · Q 换武器<br><span>v1.9.1 · 深渊远征 · 自绘舰体上场</span></div>
+      <div class="sr-cover-foot">拖动或 ↑↓ 闪避，自动开火 · 空格炸弹 · E 终极 · Q 换武器<br><span>v1.10.0 · 深渊远征 · 战场质感升级</span></div>
     </div>
   </div>`);
 }
