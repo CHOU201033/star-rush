@@ -3955,11 +3955,62 @@ function drawFx() {
   ctx.globalAlpha = 1;
 }
 
+const paintShipCache = { key: '', cv: null, white: null };
+
+// 自绘涂装 → 战机精灵（16×16 像素，按需缓存原色与白色剪影）
+function paintShipSprite() {
+  const key = (SAVE.paint || '').slice(0, PAINT_LEN);
+  if (!key || key.length < PAINT_LEN || !/^[0-9a-f]+$/.test(key)) return null;
+  if (paintShipCache.key === key) return paintShipCache;
+  const buf = paintDecode(key);
+  const make = (solid) => {
+    const cv = document.createElement('canvas');
+    cv.width = PAINT_N; cv.height = PAINT_N;
+    const c2 = cv.getContext('2d');
+    for (let i = 0; i < PAINT_LEN; i++) {
+      const v = buf[i];
+      if (!v) continue;
+      c2.fillStyle = solid === '#ffffff' ? '#ffffff'
+        : (solid === '#0a1015' ? '#0a1015' : (PAINT_COLORS[v] || '#ffffff'));
+      c2.fillRect(i % PAINT_N, Math.floor(i / PAINT_N), 1, 1);
+    }
+    return cv;
+  };
+  paintShipCache.key = key;
+  paintShipCache.cv = make(false);
+  paintShipCache.white = make(true);
+  paintShipCache.dark = make('#0a1015');
+  return paintShipCache;
+}
+
+// 自绘船体：像素图旋转成机头朝右，带外发光，受击叠白
+function drawPaintShip(sp, L) {
+  const S = 3;
+  const w = PAINT_N * S;
+  ctx.save();
+  ctx.rotate(Math.PI / 2);
+  ctx.imageSmoothingEnabled = false;
+  // 深色底衬当描边，保证任何配色下轮廓都读得出来
+  ctx.drawImage(sp.dark, -w * 0.545, -w * 0.545, w * 1.09, w * 1.09);
+  ctx.shadowColor = L.accent;
+  ctx.shadowBlur = 16;
+  ctx.drawImage(sp.cv, -w / 2, -w / 2, w, w);
+  ctx.shadowBlur = 0;
+  if (G.hurt > 0.05) {
+    ctx.globalAlpha = Math.min(0.85, G.hurt * 1.7);
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.drawImage(sp.white, -w / 2, -w / 2, w, w);
+  }
+  ctx.restore();
+}
+
 function drawPlayer(p, L) {
   ctx.save();
   ctx.translate(p.x, p.y);
   ctx.rotate(p.tilt);
   // 引擎光晕 + 双层尾焰
+  const sprite = paintShipSprite();
+  const tail = sprite ? -16.5 : -11;
   const pulse = 0.5 + 0.5 * Math.sin(p.engine * 26);
   const fl = 20 + pulse * 9;
   ctx.save();
@@ -3970,22 +4021,22 @@ function drawPlayer(p, L) {
   ctx.fillStyle = halo;
   ctx.beginPath(); ctx.arc(-8, 0, 44, 0, Math.PI * 2); ctx.fill();
 
-  const fg = ctx.createLinearGradient(-11, 0, -12 - fl * 1.7, 0);
+  const fg = ctx.createLinearGradient(tail, 0, -12 - fl * 1.7 + (tail + 11), 0);
   fg.addColorStop(0, 'rgba(150,238,255,0.90)');
   fg.addColorStop(0.42, 'rgba(90,180,255,0.34)');
   fg.addColorStop(1, 'rgba(50,90,255,0)');
   ctx.fillStyle = fg;
   ctx.beginPath();
-  ctx.moveTo(-11, -6.5);
-  ctx.quadraticCurveTo(-20 - fl, -2.6, -12 - fl * 1.75, 0);
-  ctx.quadraticCurveTo(-20 - fl, 2.6, -11, 6.5);
+  ctx.moveTo(tail, -6.5);
+  ctx.quadraticCurveTo(-20 - fl + (tail + 11), -2.6, -12 - fl * 1.75 + (tail + 11), 0);
+  ctx.quadraticCurveTo(-20 - fl + (tail + 11), 2.6, tail, 6.5);
   ctx.closePath(); ctx.fill();
 
   ctx.fillStyle = 'rgba(255,255,255,' + (0.52 + pulse * 0.34).toFixed(3) + ')';
   ctx.beginPath();
-  ctx.moveTo(-11, -2.1);
-  ctx.quadraticCurveTo(-16 - fl * 0.55, -1, -12 - fl * 0.62, 0);
-  ctx.quadraticCurveTo(-16 - fl * 0.55, 1, -11, 2.1);
+  ctx.moveTo(tail, -2.1);
+  ctx.quadraticCurveTo(-16 - fl * 0.55 + (tail + 11), -1, -12 - fl * 0.62 + (tail + 11), 0);
+  ctx.quadraticCurveTo(-16 - fl * 0.55 + (tail + 11), 1, tail, 2.1);
   ctx.closePath(); ctx.fill();
   ctx.restore();
 
@@ -4006,6 +4057,9 @@ function drawPlayer(p, L) {
   if (p.invuln > 0 && Math.floor(p.invuln * 12) % 2 === 0) ctx.globalAlpha = 0.35;
 
   // 机身
+  if (sprite) {
+    drawPaintShip(sprite, L);
+  } else {
   ctx.shadowColor = L.accent; ctx.shadowBlur = 16;
   const grad = ctx.createLinearGradient(-10, 0, 18, 0);
   grad.addColorStop(0, '#3a6d8c'); grad.addColorStop(0.5, '#dff7ff'); grad.addColorStop(1, '#8fd8ff');
@@ -4032,16 +4086,18 @@ function drawPlayer(p, L) {
   ctx.shadowBlur = 0;
   ctx.fillStyle = L.accent;
   ctx.beginPath(); ctx.ellipse(8, 0, 5, 3.4, 0, 0, Math.PI * 2); ctx.fill();
+  }
 
   // 护盾：六边形能量壳
   if (p.invuln > 0) {
     const sa = 0.16 + 0.13 * Math.sin(p.invuln * 10);
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
+    const pr = sprite ? 33 : 28;
     ctx.beginPath();
     for (let k = 0; k <= 6; k++) {
       const ang = (Math.PI / 3) * k + p.invuln * 0.55;
-      const x = Math.cos(ang) * 28, y = Math.sin(ang) * 28;
+      const x = Math.cos(ang) * pr, y = Math.sin(ang) * pr;
       if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
     }
     ctx.closePath();
@@ -4052,7 +4108,7 @@ function drawPlayer(p, L) {
     ctx.stroke();
     ctx.strokeStyle = 'rgba(220,250,255,' + (sa * 1.5).toFixed(3) + ')';
     ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.arc(0, 0, 22.5, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, sprite ? 27 : 22.5, 0, Math.PI * 2); ctx.stroke();
     ctx.restore();
   }
   // 受击红晕
@@ -4061,7 +4117,7 @@ function drawPlayer(p, L) {
     ctx.globalCompositeOperation = 'lighter';
     ctx.strokeStyle = 'rgba(255,90,120,' + (G.hurt * 0.5).toFixed(3) + ')';
     ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.arc(0, 0, 25, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, sprite ? 29 : 25, 0, Math.PI * 2); ctx.stroke();
     ctx.restore();
   }
   ctx.restore();
@@ -4965,7 +5021,7 @@ function showTitle() {
       <div class="sr-logo-sub">S T A R &nbsp; R U S H</div>
       <div class="sr-cover-meta">四大章节 · 二十星区 · 十一种首领舰体</div>
       <button class="sr-btn primary sr-cover-go" data-act="title-go">进 入 母 港</button>
-      <div class="sr-cover-foot">拖动或 ↑↓ 闪避，自动开火 · 空格炸弹 · E 终极 · Q 换武器<br><span>v1.9.0 · 深渊远征 · 涂装与机库社区</span></div>
+      <div class="sr-cover-foot">拖动或 ↑↓ 闪避，自动开火 · 空格炸弹 · E 终极 · Q 换武器<br><span>v1.9.1 · 深渊远征 · 自绘舰体上场</span></div>
     </div>
   </div>`);
 }
